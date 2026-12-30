@@ -1,4 +1,5 @@
 // Finds the address given to this computer by Tailscale, the only one the link listens on.
+
 using System;
 using System.Net;
 using System.Net.NetworkInformation;

@@ -1,4 +1,5 @@
 // Decides what deserves a notification, and only once.
+
 using System;
 using ScipIA.Link;
 

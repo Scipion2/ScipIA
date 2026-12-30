@@ -1,4 +1,5 @@
 // Tests of the updates: signature, versions, download and arguments of the installer.
+
 using System;
 using System.IO;
 using System.Net;

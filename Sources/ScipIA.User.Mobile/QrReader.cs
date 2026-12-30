@@ -1,4 +1,5 @@
 // Reads a QR code in a picture of the camera.
+
 using System;
 using System.Collections.Generic;
 using ZXing;

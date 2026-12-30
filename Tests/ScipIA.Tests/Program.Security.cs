@@ -103,9 +103,23 @@ public static partial class Program
         string[] Copies=Directory.GetFiles(Folder,"A.cs.*");
         SetChecked(Copies.Length==1&&File.ReadAllText(Copies[0])=="one"&&Workspace.GetText("A.cs")=="two","Version précédente perdue");
 
+        // Same beginning of name: its copies must not be counted with those of A.cs
+        Approved.Files.Add("A.c");
+        Workspace.SetText("A.c","other",Approved);
+        Workspace.SetText("A.c","last",Approved);
+
+        for(int Index=0;Index<30;Index++)
+            Workspace.SetText("A.cs","version "+Index,Approved);
+
+        Copies=Directory.GetFiles(Folder,"A.cs.*");
+        Array.Sort(Copies,StringComparer.Ordinal);
+        SetChecked(Copies.Length==ProjectWorkspace.MAX_BACKUPS,"Nombre de copies inattendu : "+Copies.Length);
+        SetChecked(File.ReadAllText(Copies[0])=="version 9"&&File.ReadAllText(Copies[Copies.Length-1])=="version 28","Mauvaises copies supprimées");
+        SetChecked(Directory.GetFiles(Folder,"A.c.*").Length==1,"Copie d'un autre fichier supprimée");
+
         return Task.CompletedTask;
 
     }
-    // Checks that the previous version of an overwritten file is kept.
+    // Checks that the previous versions of an overwritten file are kept, up to the limit.
 
 }

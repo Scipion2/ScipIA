@@ -1,4 +1,5 @@
 // Keeps the link alive when the screen is off, and shows the notifications.
+
 using System;
 using System.Threading;
 using Android.App;

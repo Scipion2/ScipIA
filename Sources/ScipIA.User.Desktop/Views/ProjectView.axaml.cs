@@ -1,4 +1,5 @@
 // Shows the files of a project and the journal of the agent, in read only.
+
 using System;
 using System.Collections.Generic;
 using Avalonia.Controls;
