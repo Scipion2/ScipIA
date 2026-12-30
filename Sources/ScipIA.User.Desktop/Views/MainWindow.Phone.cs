@@ -120,7 +120,7 @@ public partial class MainWindow : ILinkDesk
     }
     // Sums up a project.
 
-    private void SetFree()
+    private void SetBusyRefused()
     {
 
         if(IsBusy)
@@ -144,7 +144,7 @@ public partial class MainWindow : ILinkDesk
         {
 
             case LinkCommand.SEND:
-                SetFree();
+                SetBusyRefused();
                 Conversation.SetPhoneRequest(Command.GetValue("text"),Command.GetValue("mode"),Command.GetValue("title"),Command.GetValue("language"),Command.GetValue("kind")=="window");
                 return new LinkReply { Text="Demande envoyée." };
 
@@ -158,12 +158,12 @@ public partial class MainWindow : ILinkDesk
                 return new LinkReply { Text="Arrêt demandé." };
 
             case LinkCommand.RESUME:
-                SetFree();
+                SetBusyRefused();
                 Conversation.SetPhoneResume(GetChosenProject(Command.GetValue("project")));
                 return new LinkReply { Text="Reprise lancée." };
 
             case LinkCommand.LAUNCH:
-                SetFree();
+                SetBusyRefused();
                 ProjectState Launched=GetChosenProject(Command.GetValue("project"));
 
                 if(Session.GetProgramPath(Launched) is null)
@@ -173,7 +173,7 @@ public partial class MainWindow : ILinkDesk
                 return new LinkReply { Text="Confirme le lancement." };
 
             case LinkCommand.UNDO:
-                SetFree();
+                SetBusyRefused();
                 ProjectState Changed=GetChosenProject(Command.GetValue("project"));
 
                 if(Changed.Changes.Count==0)
@@ -183,12 +183,12 @@ public partial class MainWindow : ILinkDesk
                 return new LinkReply { Text="Confirme l'annulation." };
 
             case LinkCommand.CLEAR:
-                SetFree();
+                SetBusyRefused();
                 Conversation.SetCleared();
                 return new LinkReply { Text="Nouvelle conversation." };
 
             case LinkCommand.MODEL:
-                SetFree();
+                SetBusyRefused();
                 await SetModelChosenAsync(Command.GetValue("id"));
                 SetModelsShown();
                 return new LinkReply { Text="Modèle changé." };
@@ -219,13 +219,13 @@ public partial class MainWindow : ILinkDesk
                 return new LinkReply { Parts=GetLinkParts(await Session.GetDiagnosticsAsync(CancellationToken.None)) };
 
             case LinkCommand.INSTALL:
-                SetFree();
+                SetBusyRefused();
                 await Settings.SetPhoneInstallAsync(Command.GetValue("id"));
                 return new LinkReply { Text="Téléchargement lancé." };
 
             case LinkCommand.SPEED:
             case LinkCommand.COMPARE:
-                SetFree();
+                SetBusyRefused();
 
                 if(Session.Model is null)
                     throw new InvalidOperationException("Aucun modèle n'est choisi.");

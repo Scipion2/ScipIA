@@ -217,7 +217,7 @@ public class LinkServer : IDisposable
 
     //[Section Phones]
 
-    public PairingCode GetNewPairing(string Address)
+    public PairingCode SetNewPairing(string Address)
     {
 
         lock(Lock)
@@ -403,7 +403,7 @@ public class LinkServer : IDisposable
             Limit.CancelAfter(OPENING_LIMIT);
             (Channel,DeviceId,Hello)=await SecureChannel.GetServerChannelAsync(Client.GetStream(),GetKey,Limit.Token);
 
-            if(await IsPairingDoneAsync(Channel,DeviceId,Hello,Limit.Token))
+            if(await SetPairingDoneAsync(Channel,DeviceId,Hello,Limit.Token))
             {
 
                 Channel.Dispose();
@@ -433,7 +433,7 @@ public class LinkServer : IDisposable
         try
         {
 
-            if(!IsConnectionAdded(Current,Hello))
+            if(!SetConnectionAdded(Current,Hello))
                 return;
 
             Changed?.Invoke();
@@ -465,7 +465,7 @@ public class LinkServer : IDisposable
     }
     // Serves one phone, from its proof of identity to its departure.
 
-    private bool IsConnectionAdded(Connection Current,LinkHello Hello)
+    private bool SetConnectionAdded(Connection Current,LinkHello Hello)
     {
 
         lock(Lock)
@@ -490,7 +490,7 @@ public class LinkServer : IDisposable
     }
     // Registers the connection of a known phone.
 
-    private async Task<bool> IsPairingDoneAsync(SecureChannel Channel,string DeviceId,LinkHello Hello,CancellationToken Cancellation)
+    private async Task<bool> SetPairingDoneAsync(SecureChannel Channel,string DeviceId,LinkHello Hello,CancellationToken Cancellation)
     {
 
         PairedDevice Device;

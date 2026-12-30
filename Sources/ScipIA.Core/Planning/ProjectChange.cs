@@ -83,7 +83,7 @@ public class ChangeBuilder
             {
 
                 Plan=JsonSerializer.Deserialize<ChangePlan>(Answer.Content);
-                Problem=Plan is null?"The answer is empty.":GetProblem(Plan,State)??"";
+                Problem=Plan is null?"The answer is empty.":SetValidated(Plan,State)??"";
 
             }
             catch(JsonException Error)
@@ -134,7 +134,7 @@ public class ChangeBuilder
     }
     // Describes the project to the model.
 
-    public static string? GetProblem(ChangePlan Plan,ProjectState State)
+    public static string? SetValidated(ChangePlan Plan,ProjectState State)
     {
 
         HashSet<string> Known=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -184,7 +184,7 @@ public class ChangeBuilder
         return null;
 
     }
-    // Returns the first problem of an answer, or null when it can be applied.
+    // Cleans the paths of an answer and returns its first problem, or null when it can be applied.
 
 }
 
@@ -203,7 +203,7 @@ public class ProjectHistory
     }
     // Keeps the folders.
 
-    public string GetNewSnapshot(ProjectState State)
+    public string SetNewSnapshot(ProjectState State)
     {
 
         string Name="retouche-"+DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fffffff");

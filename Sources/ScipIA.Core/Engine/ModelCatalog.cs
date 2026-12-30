@@ -35,7 +35,13 @@ public class ModelCatalog
 {
 
     private readonly AppPaths Paths;
+    // Time during which the list of the files is not read again: the phone asks for it every second
+    private static readonly TimeSpan FILES_DURATION=TimeSpan.FromSeconds(5);
+
     private readonly string CatalogPath;
+    private readonly object FilesLock=new object();
+    private string[] Files=[];
+    private DateTime FilesEnd=DateTime.MinValue;
 
     public List<ModelProfile> Profiles { get; }
 
@@ -95,6 +101,8 @@ public class ModelCatalog
     public void SetOfferAdded(ModelOffer Offer)
     {
 
+        SetFilesForgotten();
+
         if(GetProfile(Offer.Id) is not null)
             return;
 
@@ -146,22 +154,50 @@ public class ModelCatalog
     }
     // Finds a profile by its identifier.
 
+    private string[] GetFiles()
+    {
+
+        lock(FilesLock)
+        {
+
+            if(DateTime.UtcNow<FilesEnd)
+                return Files;
+
+            Files=Directory.GetFiles(Paths.Models,"*.gguf",SearchOption.AllDirectories);
+            Array.Sort(Files,StringComparer.OrdinalIgnoreCase);
+            FilesEnd=DateTime.UtcNow+FILES_DURATION;
+
+            return Files;
+
+        }
+
+    }
+    // Lists the model files, read from the disk every five seconds at most.
+
+    public void SetFilesForgotten()
+    {
+
+        lock(FilesLock)
+            FilesEnd=DateTime.MinValue;
+
+    }
+    // Reads the disk again at the next request.
+
     public string? GetModelFile(ModelProfile Profile)
     {
 
-        string[] Files=Directory.GetFiles(Paths.Models,"*.gguf",SearchOption.AllDirectories);
-        Array.Sort(Files,StringComparer.OrdinalIgnoreCase);
+        string[] Known=GetFiles();
 
-        for(int Index=0;Index<Files.Length;Index++)
+        for(int Index=0;Index<Known.Length;Index++)
         {
 
-            string Name=Path.GetFileName(Files[Index]);
+            string Name=Path.GetFileName(Known[Index]);
 
             // mmproj and mtp files are companions of a model, not models
             bool IsCompanion=Name.StartsWith("mmproj",StringComparison.OrdinalIgnoreCase)||Name.StartsWith("mtp",StringComparison.OrdinalIgnoreCase);
 
             if(!IsCompanion&&Name.Contains(Profile.FilePattern,StringComparison.OrdinalIgnoreCase))
-                return Files[Index];
+                return Known[Index];
 
         }
 

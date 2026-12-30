@@ -69,7 +69,7 @@ public class LinkService : Service
 
         }
 
-        if(PhoneLink.GetStarted(App.Phone!) is null)
+        if(PhoneLink.SetStarted(App.Phone!) is null)
         {
 
             StopSelf();

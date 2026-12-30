@@ -89,7 +89,7 @@ public class LlamaServerEngine : IChatEngine
         SetStopped();
         SetOrphanStopped();
 
-        ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle selectionne.");
+        ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle sélectionné.");
         string ServerPath=GetServerPath()??throw new FileNotFoundException("llama-server est absent du dossier Outils.");
         string ModelFile=Catalog.GetModelFile(Profile)??throw new FileNotFoundException("Fichier du modèle introuvable : "+Profile.DisplayName);
         int Port=GetFreePort();

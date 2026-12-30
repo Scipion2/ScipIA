@@ -74,7 +74,7 @@ public class ActivitySignal : IDisposable
 
         // Tried again every second until the taskbar button exists and accepts it
         if(!IsBadgeShown)
-            IsBadgeShown=Badge.IsShown(Owner.TryGetPlatformHandle()?.Handle??IntPtr.Zero,Name=="ready"?null:GetPicture(Name+"-"+TaskbarBadge.GetIconSize()),Title);
+            IsBadgeShown=Badge.SetShown(Owner.TryGetPlatformHandle()?.Handle??IntPtr.Zero,Name=="ready"?null:GetPicture(Name+"-"+TaskbarBadge.GetIconSize()),Title);
 
     }
     // Refreshes both signals when the state changes.

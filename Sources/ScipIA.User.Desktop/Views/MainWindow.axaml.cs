@@ -107,6 +107,7 @@ public partial class MainWindow : Window
 
         await Session.SetLastModelAsync(CancellationToken.None);
         SetModelsShown();
+        Projects=Session.GetProjects();
         SetProjectsShown(null);
         SetNetworkShown();
         SetActivityShown();
@@ -331,17 +332,15 @@ public partial class MainWindow : Window
 
         IsFilling=true;
         ProjectList.Items.Clear();
-        List<ProjectState> States=Session.GetProjects();
-        Projects=States;
-        Conversation.SetProjects(States);
+        Conversation.SetProjects(Projects);
 
-        for(int Index=0;Index<States.Count;Index++)
+        for(int Index=0;Index<Projects.Count;Index++)
         {
 
-            ListBoxItem Item=new ListBoxItem { Content=States[Index].Name+"\n"+GetStatusName(States[Index].Status),Tag=States[Index].Name };
+            ListBoxItem Item=new ListBoxItem { Content=Projects[Index].Name+"\n"+GetStatusName(Projects[Index].Status),Tag=Projects[Index].Name };
             ProjectList.Items.Add(Item);
 
-            if(States[Index].Name==SelectedName)
+            if(Projects[Index].Name==SelectedName)
                 ProjectList.SelectedItem=Item;
 
         }
@@ -362,8 +361,17 @@ public partial class MainWindow : Window
     private void SetProjectShown(ProjectState State)
     {
 
+        // Only this project is read again. The copy of the disk is stable, the agent still changes the other one
+        ProjectState Saved=Session.GetProject(State.Name)??State;
+        int Position=Projects.FindIndex(Item=>Item.Name==State.Name);
+
+        if(Position>=0)
+            Projects[Position]=Saved;
+        else
+            Projects=Session.GetProjects();
+
         SetProjectsShown(State.Name);
-        Project.SetProject(State);
+        Project.SetProject(Saved);
 
     }
     // Refreshes the project after each step of the agent.

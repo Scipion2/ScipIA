@@ -51,7 +51,7 @@ public class ProjectRunner
     }
     // Tells whether the program of a project is open.
 
-    public async Task<string> GetRunReportAsync(ProjectState State)
+    public async Task<string> SetProgramRunAsync(ProjectState State)
     {
 
         string ProgramPath=GetProgramPath(State)??throw new InvalidOperationException(State.Name+" n'a pas de programme à lancer.");

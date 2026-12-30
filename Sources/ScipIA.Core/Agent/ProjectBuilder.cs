@@ -108,7 +108,7 @@ public class ProjectBuilder
     }
     // Returns the compiler of a project.
 
-    public async Task SetProjectAsync(ProjectState State,CancellationToken Cancellation)
+    public async Task SetProjectBuiltAsync(ProjectState State,CancellationToken Cancellation)
     {
 
         using SleepBlocker Awake=new SleepBlocker();
@@ -180,7 +180,7 @@ public class ProjectBuilder
 
             Request.Commands.Add(Compiler.CommandText);
 
-            if(!await IsBatchApprovedAsync(State,Request,Cancellation))
+            if(!await SetBatchAskedAsync(State,Request,Cancellation))
                 return;
 
             Current.Approved=Request;
@@ -201,7 +201,7 @@ public class ProjectBuilder
             string Request=Prompts.GetFileRequest(State.Plan,Block,File,GetContracts(State,Block,Workspace));
             string? Code=await GetCodeAsync(State,Request,0.2,Cancellation);
 
-            if(Code is null&&await IsStrongerUsedAsync("Aucun fichier exploitable pour "+File.Path+".",Cancellation))
+            if(Code is null&&await SetStrongerUsedAsync("Aucun fichier exploitable pour "+File.Path+".",Cancellation))
                 Code=await GetCodeAsync(State,Request,0.2,Cancellation);
 
             if(Code is null)
@@ -228,7 +228,7 @@ public class ProjectBuilder
 
         using SleepBlocker Awake=new SleepBlocker();
         ProjectWorkspace Workspace=new ProjectWorkspace(Paths,State.Name);
-        (PlannedBlock Block,string Target)=GetGuilty(State.Plan,Report);
+        (PlannedBlock Block,string Target)=GetGuiltyFile(State.Plan,Report);
         BlockState Current=State.Blocks[Block.Name];
 
         State.Status=BuildStatus.Running;
@@ -256,7 +256,7 @@ public class ProjectBuilder
     }
     // Corrects the file that stopped the program, then compiles again.
 
-    private static (PlannedBlock Block,string FilePath) GetGuilty(ProjectPlan Plan,string Report)
+    private static (PlannedBlock Block,string FilePath) GetGuiltyFile(ProjectPlan Plan,string Report)
     {
 
         MatchCollection Places=Regex.Matches(Report,@" in (?<File>[^\r\n]+):line \d+");
@@ -316,7 +316,7 @@ public class ProjectBuilder
             Current.LastSignature=Signature;
 
             // Four identical failures, or the end of the corrections: a better model may see the mistake
-            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)&&await IsStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
+            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)&&await SetStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
             {
 
                 Current.CorrectionCount=0;
@@ -344,7 +344,7 @@ public class ProjectBuilder
                 Batch Extra=new Batch { Title="Correction d'un fichier d'un autre bloc",Folder=Workspace.Folder };
                 Extra.Files.Add(Target);
 
-                if(!await IsBatchApprovedAsync(State,Extra,Cancellation))
+                if(!await SetBatchAskedAsync(State,Extra,Cancellation))
                     return;
 
                 Current.Approved.Files.Add(Target);
@@ -447,7 +447,7 @@ public class ProjectBuilder
 
         }
 
-        string Snapshot=History.GetNewSnapshot(State);
+        string Snapshot=History.SetNewSnapshot(State);
         State.PendingSnapshot=Snapshot;
         State.Status=BuildStatus.Running;
         State.Report="";
@@ -580,7 +580,7 @@ public class ProjectBuilder
     }
     // Puts back the version from before the last change.
 
-    private async Task<bool> IsStrongerUsedAsync(string Reason,CancellationToken Cancellation)
+    private async Task<bool> SetStrongerUsedAsync(string Reason,CancellationToken Cancellation)
     {
 
         if(Stronger is null||Engine.Model?.Id==Stronger.Id)
@@ -606,7 +606,7 @@ public class ProjectBuilder
     }
     // Offers the stronger model, returns true when it is now in use.
 
-    private async Task<bool> IsBatchApprovedAsync(ProjectState State,Batch Request,CancellationToken Cancellation)
+    private async Task<bool> SetBatchAskedAsync(ProjectState State,Batch Request,CancellationToken Cancellation)
     {
 
         if(await Approver.IsApprovedAsync(Request,Cancellation))

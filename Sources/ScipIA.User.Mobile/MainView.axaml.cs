@@ -282,7 +282,7 @@ public partial class MainView : UserControl
     private void SetLinkStarted()
     {
 
-        PhoneLink.GetStarted(Phone)?.SetViewing(true);
+        PhoneLink.SetStarted(Phone)?.SetViewing(true);
         Phone.SetServiceStarted();
 
     }

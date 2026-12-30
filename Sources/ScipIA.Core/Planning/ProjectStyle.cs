@@ -69,10 +69,10 @@ public static class StyleChecker
     public static double GetContrast(string First,string Second)
     {
 
-        double A=GetBrightness(First)+0.05;
-        double B=GetBrightness(Second)+0.05;
+        double FirstLight=GetBrightness(First)+0.05;
+        double SecondLight=GetBrightness(Second)+0.05;
 
-        return Math.Max(A,B)/Math.Min(A,B);
+        return Math.Max(FirstLight,SecondLight)/Math.Min(FirstLight,SecondLight);
 
     }
     // Returns the contrast between two colors, from 1 to 21.

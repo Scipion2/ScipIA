@@ -147,7 +147,7 @@ public static class Program
         if(await Session.SetLastModelAsync(CancellationToken.None))
             Console.WriteLine("Modèle : "+Session.Model!.DisplayName);
         else
-            Console.WriteLine("Aucun modèle installe. Tape /diagnostic pour voir ce qui manque.");
+            Console.WriteLine("Aucun modèle installé. Tape /diagnostic pour voir ce qui manque.");
 
         for(bool IsOpen=true;IsOpen;)
         {
@@ -269,7 +269,7 @@ public static class Program
     {
 
         Console.WriteLine("/modele [nom]     voir ou changer de modèle, la conversation continue");
-        Console.WriteLine("/projet           creer un projet C# ou C");
+        Console.WriteLine("/projet           créer un projet C# ou C");
         Console.WriteLine("/reprendre [nom]  reprendre un projet interrompu");
         Console.WriteLine("/blocs [oui|non] [fichiers]  découper les projets en blocs, 3 fichiers par bloc par défaut");
         Console.WriteLine("/enligne [min]    ouvrir internet de 1 à 60 minutes");

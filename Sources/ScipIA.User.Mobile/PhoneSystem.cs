@@ -70,7 +70,7 @@ public static class PhoneLink
     // Raised from any thread
     public static event Action? Changed;
 
-    public static LinkClient? GetStarted(IPhoneSystem Phone)
+    public static LinkClient? SetStarted(IPhoneSystem Phone)
     {
 
         lock(Lock)

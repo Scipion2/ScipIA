@@ -314,7 +314,7 @@ public partial class SettingsView : UserControl
         {
 
             string Name=Session!.Model!.DisplayName;
-            string Report=IsComparing?await Task.Run(()=>Session.GetBestLoadModeAsync(Source.Token)):(await Task.Run(()=>Session.GetSpeedAsync(Source.Token))).GetText();
+            string Report=IsComparing?await Task.Run(()=>Session.SetBestLoadModeAsync(Source.Token)):(await Task.Run(()=>Session.GetSpeedAsync(Source.Token))).GetText();
             SpeedText.Text=Name+"\n"+Report;
 
         }

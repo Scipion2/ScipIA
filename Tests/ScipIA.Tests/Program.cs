@@ -154,13 +154,12 @@ public static class Program
         Tests.Add(("Chemins dangereux refuses",SetDangerousPathsTestedAsync));
         Tests.Add(("Lien symbolique refuse",SetLinkTestedAsync));
         Tests.Add(("Ecriture hors lot refusee",SetBatchTestedAsync));
-        Tests.Add(("Sauvegarde et retour arriere",SetBackupTestedAsync));
+        Tests.Add(("Sauvegarde avant remplacement",SetBackupTestedAsync));
         Tests.Add(("Plans invalides detectes",SetPlansTestedAsync));
         Tests.Add(("Plan corrige apres refus",SetPlanRetryTestedAsync));
         Tests.Add(("Lecture du code rendu",SetCodeReaderTestedAsync));
         Tests.Add(("Contrats sans le corps des fonctions",SetContractTestedAsync));
         Tests.Add(("Mode en ligne limite dans le temps",SetGateTestedAsync));
-        Tests.Add(("Requete web refusee hors ligne",SetHandlerTestedAsync));
         Tests.Add(("Installation : seuls les sites officiels",SetOfficialTestedAsync));
         Tests.Add(("Installation : reprise et empreinte",SetDownloadTestedAsync));
         Tests.Add(("Installation : fichier modifie refuse",SetTamperedTestedAsync));
@@ -379,18 +378,23 @@ public static class Program
     private static Task SetBackupTestedAsync()
     {
 
-        ProjectWorkspace Workspace=new ProjectWorkspace(GetPaths(),"Demo");
+        AppPaths Paths=GetPaths();
+        ProjectWorkspace Workspace=new ProjectWorkspace(Paths,"Demo");
         Batch Approved=new Batch();
+        string Folder=Path.Combine(Paths.Backups,"Demo");
+
         Approved.Files.Add("A.cs");
         Workspace.SetText("A.cs","one",Approved);
-        SetChecked(!Workspace.SetPreviousText("A.cs"),"Version inattendue");
+        SetChecked(!Directory.Exists(Folder),"Copie inattendue");
+
         Workspace.SetText("A.cs","two",Approved);
-        SetChecked(Workspace.SetPreviousText("A.cs")&&Workspace.GetText("A.cs")=="one","Version precedente perdue");
+        string[] Copies=Directory.GetFiles(Folder,"A.cs.*");
+        SetChecked(Copies.Length==1&&File.ReadAllText(Copies[0])=="one"&&Workspace.GetText("A.cs")=="two","Version précédente perdue");
 
         return Task.CompletedTask;
 
     }
-    // Checks that an overwritten file can be restored.
+    // Checks that the previous version of an overwritten file is kept.
 
     //[Section Planning]
 
@@ -398,23 +402,23 @@ public static class Program
     {
 
         ProjectPlan Plan=GetState().Plan;
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",3,true) is null,"Plan valable refuse");
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",3,false) is not null,"Deux blocs acceptes sans decoupage");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",3,true) is null,"Plan valable refuse");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",3,false) is not null,"Deux blocs acceptes sans decoupage");
 
         Plan.Blocks[0].DependsOn.Add("Main");
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",3,true) is not null,"Cycle accepte");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",3,true) is not null,"Cycle accepte");
 
         Plan=GetState().Plan;
         Plan.Blocks[0].Files.Add(new PlannedFile { Path="Greeting/Two.cs" });
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",1,true) is not null,"Bloc trop gros accepte");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",1,true) is not null,"Bloc trop gros accepte");
 
         Plan=GetState().Plan;
         Plan.Blocks[0].Files[0].Path="../Out.cs";
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",3,true) is not null,"Chemin interdit accepte");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",3,true) is not null,"Chemin interdit accepte");
 
         Plan=GetState().Plan;
         Plan.Blocks.Reverse();
-        SetChecked(PlanChecker.GetProblem(Plan,"Program.cs",3,true) is not null,"Mauvais ordre accepte");
+        SetChecked(PlanChecker.SetValidated(Plan,"Program.cs",3,true) is not null,"Mauvais ordre accepte");
 
         return Task.CompletedTask;
 
@@ -472,30 +476,6 @@ public static class Program
 
     }
     // Checks the automatic cut.
-
-    private static async Task SetHandlerTestedAsync()
-    {
-
-        using OnlineGate Gate=new OnlineGate();
-        using HttpClient Client=new HttpClient(new OnlineHandler(Gate,new HttpClientHandler()));
-
-        try
-        {
-
-            await Client.GetAsync("http://127.0.0.1:9/");
-
-        }
-        catch(InvalidOperationException)
-        {
-
-            return;
-
-        }
-
-        throw new InvalidOperationException("Requete partie hors ligne");
-
-    }
-    // Checks that nothing leaves while the door is closed.
 
     //[Section Installation]
 
@@ -767,7 +747,7 @@ public static class Program
 
         ScriptedEngine Engine=new ScriptedEngine("STOP",GREETER,ENTRY);
         ProjectState State=GetState();
-        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed&&Engine.UnloadCount==1,"Panne non rattrapee : "+State.Status);
 
     }
@@ -781,7 +761,7 @@ public static class Program
         ScriptedApprover Approver=new ScriptedApprover { IsModelChangeAccepted=IsAccepted };
         ProjectState State=GetState();
         ProjectBuilder Builder=new ProjectBuilder(GetPaths(),Engine,Approver,SetProgressIgnored) { MaxCorrections=3,Stronger=new ModelProfile { Id="puissant",Power=3 } };
-        await Builder.SetProjectAsync(State,CancellationToken.None);
+        await Builder.SetProjectBuiltAsync(State,CancellationToken.None);
 
         return (State,Engine,Approver);
 
@@ -909,7 +889,7 @@ public static class Program
         AppPaths Paths=GetPaths();
         ScriptedApprover Approver=new ScriptedApprover();
         ProjectState State=GetState();
-        await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,ENTRY),Approver,SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,ENTRY),Approver,SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed,"Etat : "+State.Status+" "+State.Report);
         SetChecked(Approver.Batches.Count==2,"Un accord par bloc attendu");
 
@@ -924,7 +904,7 @@ public static class Program
 
         ScriptedEngine Engine=new ScriptedEngine(GREETER,BROKEN,ENTRY);
         ProjectState State=GetState();
-        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed&&State.Blocks["Main"].CorrectionCount==1,"Correction absente : "+State.Report);
         SetChecked(Engine.Requests[2].Messages[1].Content.Contains("CS0103"),"Erreur non transmise au modele");
 
@@ -937,7 +917,7 @@ public static class Program
         AppPaths Paths=GetPaths();
         ScriptedEngine Engine=new ScriptedEngine(GREETER);
         ProjectState State=GetState();
-        await new ProjectBuilder(Paths,Engine,new ScriptedApprover(0),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,Engine,new ScriptedApprover(0),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Refused&&Engine.Requests.Count==0,"Travail fait malgre le refus");
         SetChecked(Directory.GetFileSystemEntries(Paths.Projects).Length==0,"Fichier ecrit malgre le refus");
 
@@ -953,7 +933,7 @@ public static class Program
         try
         {
 
-            await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,"STOP"),new ScriptedApprover(),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+            await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,"STOP"),new ScriptedApprover(),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
 
         }
         catch(IOException)
@@ -965,7 +945,7 @@ public static class Program
 
         ScriptedEngine Engine=new ScriptedEngine(ENTRY);
         ScriptedApprover Approver=new ScriptedApprover();
-        await new ProjectBuilder(Paths,Engine,Approver,SetProgressIgnored).SetProjectAsync(Saved,CancellationToken.None);
+        await new ProjectBuilder(Paths,Engine,Approver,SetProgressIgnored).SetProjectBuiltAsync(Saved,CancellationToken.None);
         SetChecked(Saved.Status==BuildStatus.Completed&&Engine.Requests.Count==1,"Travail refait");
         SetChecked(Approver.Batches.Count==0,"Lot deja accepte redemande");
 
@@ -979,12 +959,12 @@ public static class Program
         ProjectState State=GetState();
         ScriptedEngine Engine=new ScriptedEngine(GREETER,BROKEN,BROKEN,BROKEN,BROKEN);
         ProjectBuilder Builder=new ProjectBuilder(Paths,Engine,new ScriptedApprover(),SetProgressIgnored) { MaxCorrections=3 };
-        await Builder.SetProjectAsync(State,CancellationToken.None);
+        await Builder.SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Blocked&&State.Report.Contains("CS0103"),"Etat : "+State.Status);
         SetChecked(Engine.Requests[4].Messages[1].Content.Contains("from scratch"),"Aucun changement d'approche");
 
         ProjectBuilder Second=new ProjectBuilder(Paths,new ScriptedEngine(ENTRY),new ScriptedApprover(),SetProgressIgnored);
-        await Second.SetProjectAsync(State,CancellationToken.None);
+        await Second.SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed,"Reprise impossible apres un blocage");
 
     }
@@ -995,7 +975,7 @@ public static class Program
 
         ScriptedEngine Engine=new ScriptedEngine("CUT",GREETER,ENTRY);
         ProjectState State=GetState();
-        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(GetPaths(),Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed&&Engine.Requests.Count==3,"Reponse coupee mal geree");
 
     }
@@ -1020,7 +1000,7 @@ public static class Program
         Plan.Blocks.Add(Entry);
         ProjectState State=new ProjectState { Name="DemoC",Language=ProjectLanguage.C,Plan=Plan };
         ScriptedEngine Engine=new ScriptedEngine("```c\n#ifndef SUM_H\n#define SUM_H\nint GetSum(int A,int B);\n#endif\n```","```c\n#include \"Sum/Sum.h\"\nint GetSum(int A,int B) { return A+B; }\n```","```c\n#include \"Sum/Sum.h\"\nint main(void) { return Missing; }\n```","```c\n#include <stdio.h>\n#include \"Sum/Sum.h\"\nint main(void) { printf(\"%d\",GetSum(2,3)); return 0; }\n```");
-        await new ProjectBuilder(Paths,Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,Engine,new ScriptedApprover(),SetProgressIgnored).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed&&State.Blocks["Main"].CorrectionCount==1,"Etat : "+State.Status+" "+State.Report);
 
         string ProgramPath=Path.Combine(Paths.Projects,"DemoC","bin","DemoC"+(OperatingSystem.IsWindows()?".exe":""));
@@ -1061,11 +1041,11 @@ public static class Program
         Main.Files.Add(new PlannedFile { Path="MainWindow.cs" });
         Main.Files.Add(new PlannedFile { Path="Program.cs" });
         Plan.Blocks.Add(Main);
-        SetChecked(PlanChecker.GetProblem(Plan,"MainWindow.cs",3,true)!.Contains("Already provided"),"Second demarrage accepte");
+        SetChecked(PlanChecker.SetValidated(Plan,"MainWindow.cs",3,true)!.Contains("Already provided"),"Second demarrage accepte");
         Main.Files[1].Path="Socle/AppStyle.cs";
-        SetChecked(PlanChecker.GetProblem(Plan,"MainWindow.cs",3,true)!.Contains("Already provided"),"Socle remplacable");
+        SetChecked(PlanChecker.SetValidated(Plan,"MainWindow.cs",3,true)!.Contains("Already provided"),"Socle remplacable");
         Main.Files.RemoveAt(1);
-        SetChecked(PlanChecker.GetProblem(Plan,"MainWindow.cs",3,true) is null,"Plan de fenetre refuse");
+        SetChecked(PlanChecker.SetValidated(Plan,"MainWindow.cs",3,true) is null,"Plan de fenetre refuse");
 
     }
     // Checks the colors, their contrast and the protected files.

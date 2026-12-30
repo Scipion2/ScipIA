@@ -373,7 +373,7 @@ public class ScipiaSession : IAsyncDisposable
     public Task SetProjectBuiltAsync(ProjectState State,IBatchApprover Approver,Action<string> Progress,CancellationToken Cancellation)
     {
 
-        return SetWorkedAsync(State,"Projet "+State.Name,Approver,Progress,Builder=>Builder.SetProjectAsync(State,Cancellation));
+        return SetWorkedAsync(State,"Projet "+State.Name,Approver,Progress,Builder=>Builder.SetProjectBuiltAsync(State,Cancellation));
 
     }
     // Builds or resumes a project.
@@ -500,10 +500,10 @@ public class ScipiaSession : IAsyncDisposable
     }
     // Returns the program that can be started, or null.
 
-    public Task<string> GetRunReportAsync(ProjectState State)
+    public Task<string> SetProgramRunAsync(ProjectState State)
     {
 
-        return Runner.GetRunReportAsync(State);
+        return Runner.SetProgramRunAsync(State);
 
     }
     // Starts a program and waits for its end. Must only follow an agreement of the user.
@@ -582,6 +582,9 @@ public class ScipiaSession : IAsyncDisposable
 
     public async Task<List<Diagnostic>> GetDiagnosticsAsync(CancellationToken Cancellation)
     {
+
+        // A check asked by the user must see a file copied one second ago
+        Catalog.SetFilesForgotten();
 
         List<Diagnostic> Results=new List<Diagnostic>();
         string? ServerPath=Engine is LlamaServerEngine Local?Local.GetServerPath():null;
@@ -752,7 +755,7 @@ public class ScipiaSession : IAsyncDisposable
     }
     // Measures the current model.
 
-    public Task<string> GetBestLoadModeAsync(CancellationToken Cancellation)
+    public Task<string> SetBestLoadModeAsync(CancellationToken Cancellation)
     {
 
         ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle sélectionné.");

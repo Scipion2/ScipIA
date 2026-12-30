@@ -137,7 +137,7 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         }
 
-        bool IsDone=ChangeMode.IsChecked==true?await IsChangeDoneAsync(Changed!,Text):await IsRequestDoneAsync(Text,TalkMode.IsChecked==true,BuildMode.IsChecked==true,(NameBox.Text??"").Trim(),LanguageBox.SelectedIndex==1?ProjectLanguage.C:ProjectLanguage.CSharp,KindBox.SelectedIndex==0);
+        bool IsDone=ChangeMode.IsChecked==true?await SetChangeDoneAsync(Changed!,Text):await SetRequestDoneAsync(Text,TalkMode.IsChecked==true,BuildMode.IsChecked==true,(NameBox.Text??"").Trim(),LanguageBox.SelectedIndex==1?ProjectLanguage.C:ProjectLanguage.CSharp,KindBox.SelectedIndex==0);
 
         // A failed request comes back in the box, so nothing has to be typed again
         if(!IsDone&&string.IsNullOrEmpty(InputBox.Text))
@@ -146,7 +146,7 @@ public partial class ConversationView : UserControl,IBatchApprover
     }
     // Sends what is typed in the window.
 
-    private async Task<bool> IsRequestDoneAsync(string Text,bool IsTalking,bool IsBuilding,string Title,ProjectLanguage Language,bool HasWindow)
+    private async Task<bool> SetRequestDoneAsync(string Text,bool IsTalking,bool IsBuilding,string Title,ProjectLanguage Language,bool HasWindow)
     {
 
         if(Session!.Model is null)
@@ -159,12 +159,12 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         SetUserMessage(Text);
 
-        return await IsWorkDoneAsync(Cancellation=>IsTalking?SetReplyAsync(Text,Cancellation):SetProjectPlannedAsync(Text,IsBuilding,Title,Language,HasWindow,Cancellation));
+        return await SetWorkDoneAsync(Cancellation=>IsTalking?SetReplyAsync(Text,Cancellation):SetProjectPlannedAsync(Text,IsBuilding,Title,Language,HasWindow,Cancellation));
 
     }
     // Sends the text to the conversation or to the planner.
 
-    private async Task<bool> IsWorkDoneAsync(Func<CancellationToken,Task> Work)
+    private async Task<bool> SetWorkDoneAsync(Func<CancellationToken,Task> Work)
     {
 
         using CancellationTokenSource Source=new CancellationTokenSource();
@@ -221,20 +221,52 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         SelectableTextBlock Live=new SelectableTextBlock { Text="ScipIA réfléchit...",TextWrapping=TextWrapping.Wrap };
         StringBuilder Received=new StringBuilder();
+        bool IsDrawingAsked=false;
+
         Messages.Children.Add(Live);
         SetScrolledToEnd();
+
+        void SetReceived(string Piece)
+        {
+
+            lock(Received)
+            {
+
+                Received.Append(Piece);
+
+                // One drawing shows every piece received meanwhile, so a long answer stays light
+                if(IsDrawingAsked)
+                    return;
+
+                IsDrawingAsked=true;
+
+            }
+
+            Dispatcher.UIThread.Post(SetReceivedShown,DispatcherPriority.Background);
+
+        }
+        // Keeps a piece of the answer, from the thread of the engine.
+
+        void SetReceivedShown()
+        {
+
+            lock(Received)
+            {
+
+                Live.Text=Received.ToString();
+                IsDrawingAsked=false;
+
+            }
+
+            SetScrolledToEnd();
+
+        }
+        // Draws what has been received so far.
 
         try
         {
 
-            ChatResult Answer=await Session!.GetReplyAsync(Text,Piece=>Dispatcher.UIThread.Post(()=>
-            {
-
-                Received.Append(Piece);
-                Live.Text=Received.ToString();
-                SetScrolledToEnd();
-
-            }),Cancellation);
+            ChatResult Answer=await Session!.GetReplyAsync(Text,SetReceived,Cancellation);
 
             Messages.Children.Remove(Live);
             Messages.Children.Add(GetAnswerView(Answer.Content));
@@ -349,7 +381,7 @@ public partial class ConversationView : UserControl,IBatchApprover
     }
     // Prepares a change from the panel of a project.
 
-    private async Task<bool> IsChangeDoneAsync(string Name,string Text)
+    private async Task<bool> SetChangeDoneAsync(string Name,string Text)
     {
 
         if(Session!.Model is null)
@@ -367,7 +399,7 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         SetUserMessage(Name+" : "+Text);
 
-        return await IsWorkDoneAsync(Cancellation=>SetProjectChangedAsync(State,Text,Cancellation));
+        return await SetWorkDoneAsync(Cancellation=>SetProjectChangedAsync(State,Text,Cancellation));
 
     }
     // Sends a change to the agent.
@@ -405,7 +437,7 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         string Request=State.Changes[State.Changes.Count-1].Request;
 
-        await IsWorkDoneAsync(async Cancellation=>
+        await SetWorkDoneAsync(async Cancellation=>
         {
 
             if(!await IsAcceptedAsync("Annuler la dernière retouche de "+State.Name+" ?","Les fichiers reviennent à la version précédente.",Request,"Annuler la retouche","Garder",Cancellation))
@@ -568,7 +600,7 @@ public partial class ConversationView : UserControl,IBatchApprover
             return;
 
         bool IsAccepted=false;
-        await IsWorkDoneAsync(async Cancellation=>IsAccepted=await IsAcceptedAsync("Lancer "+State.Name+" ?","Relis d'abord son code. Ce programme aura les mêmes droits que toi sur le PC, pas seulement dans le dossier de ScipIA.",ProgramPath,"Lancer","Annuler",Cancellation));
+        await SetWorkDoneAsync(async Cancellation=>IsAccepted=await IsAcceptedAsync("Lancer "+State.Name+" ?","Relis d'abord son code. Ce programme aura les mêmes droits que toi sur le PC, pas seulement dans le dossier de ScipIA.",ProgramPath,"Lancer","Annuler",Cancellation));
 
         if(IsAccepted)
             await SetRunWatchedAsync(State);
@@ -585,7 +617,7 @@ public partial class ConversationView : UserControl,IBatchApprover
         {
 
             SetNotice(State.Name+" est ouvert sur le PC.");
-            Report=await Task.Run(()=>Session!.GetRunReportAsync(State));
+            Report=await Task.Run(()=>Session!.SetProgramRunAsync(State));
 
         }
         catch(Exception Error)
@@ -610,7 +642,7 @@ public partial class ConversationView : UserControl,IBatchApprover
         if(Current is not null)
             return;
 
-        await IsWorkDoneAsync(async Cancellation=>
+        await SetWorkDoneAsync(async Cancellation=>
         {
 
             if(await IsAcceptedAsync("Corriger "+State.Name+" ?","Le modèle relira le fichier en cause, puis ScipIA compilera à nouveau. La version actuelle est sauvegardée.",Report.Length>600?Report.Substring(0,600)+"...":Report,"Corriger","Laisser ainsi",Cancellation))
@@ -650,7 +682,7 @@ public partial class ConversationView : UserControl,IBatchApprover
             if(Session?.Model is null)
                 SetNotice("Installe d'abord un modèle. La liste est dans Paramètres.");
             else
-                await IsWorkDoneAsync(Cancellation=>SetProjectBuiltAsync(State,Cancellation));
+                await SetWorkDoneAsync(Cancellation=>SetProjectBuiltAsync(State,Cancellation));
 
         };
 
@@ -754,7 +786,7 @@ public partial class ConversationView : UserControl,IBatchApprover
             if(Session.Model is null)
                 throw new InvalidOperationException("Aucun modèle n'est choisi.");
 
-            _=IsChangeDoneAsync(Title,Text.Trim());
+            _=SetChangeDoneAsync(Title,Text.Trim());
             return;
 
         }
@@ -766,7 +798,7 @@ public partial class ConversationView : UserControl,IBatchApprover
         if(Session!.Model is null)
             throw new InvalidOperationException("Aucun modèle n'est choisi.");
 
-        _=IsRequestDoneAsync(Text.Trim(),Mode=="talk",Mode=="build",Title.Trim(),LanguageName=="C"?ProjectLanguage.C:ProjectLanguage.CSharp,HasWindow&&LanguageName!="C");
+        _=SetRequestDoneAsync(Text.Trim(),Mode=="talk",Mode=="build",Title.Trim(),LanguageName=="C"?ProjectLanguage.C:ProjectLanguage.CSharp,HasWindow&&LanguageName!="C");
 
     }
     // Starts a request written on the phone.
@@ -794,7 +826,7 @@ public partial class ConversationView : UserControl,IBatchApprover
             throw new InvalidOperationException("Aucun modèle n'est choisi.");
 
         SetNotice("Reprise de "+State.Name+" demandée depuis le téléphone.");
-        _=IsWorkDoneAsync(Cancellation=>SetProjectBuiltAsync(State,Cancellation));
+        _=SetWorkDoneAsync(Cancellation=>SetProjectBuiltAsync(State,Cancellation));
 
     }
     // Resumes a project chosen on the phone.

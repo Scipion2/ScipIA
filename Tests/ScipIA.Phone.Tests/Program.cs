@@ -418,7 +418,7 @@ public static class Program
 
         await SetClickedAsync(Screen,"ScanButton");
         SetChecked(GetNamed<TextBlock>(Screen,"PairText").Text!.Contains("pas celui"),"QR code etranger accepte");
-        Phone.ScannedText=Server.GetNewPairing("127.0.0.1").GetQrText();
+        Phone.ScannedText=Server.SetNewPairing("127.0.0.1").GetQrText();
         await SetClickedAsync(Screen,"ScanButton");
         await SetWaitedAsync(()=>GetNamed<TextBlock>(Screen,"StateName").Text=="Au travail","etat du PC");
         SetChecked(Phone.ServiceCount==1,"Service non demarre");

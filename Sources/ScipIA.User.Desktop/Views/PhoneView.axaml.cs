@@ -335,7 +335,7 @@ public partial class PhoneView : UserControl
         if(Link!.GetRemaining()==TimeSpan.Zero&&!SetStarted())
             return;
 
-        PairingCode Code=Link.GetNewPairing(Address!.ToString());
+        PairingCode Code=Link.SetNewPairing(Address!.ToString());
         CodePicture.Data=GetPicture(Code.GetQrText());
         CodeText.Text="Adresse  "+Code.Address+"\nCode     "+Code.GetGroupedSecret();
         CodePanel.IsVisible=true;

@@ -89,7 +89,7 @@ public class SecureChannel : IDisposable
 
             LinkFrame First=await Channel.GetReceivedAsync(MAX_FIRST_FRAME_SIZE,Cancellation);
 
-            return (Channel,DeviceId,First.Hello??throw new CryptographicException("Presentation absente."));
+            return (Channel,DeviceId,First.Hello??throw new CryptographicException("Présentation absente."));
 
         }
         catch

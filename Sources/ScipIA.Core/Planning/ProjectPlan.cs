@@ -69,7 +69,7 @@ public class ProjectPlan
 public static class PlanChecker
 {
 
-    public static string? GetProblem(ProjectPlan Plan,string EntryFile,int MaxFilesPerBlock,bool IsBlockModeEnabled)
+    public static string? SetValidated(ProjectPlan Plan,string EntryFile,int MaxFilesPerBlock,bool IsBlockModeEnabled)
     {
 
         HashSet<string> Names=new HashSet<string>();
@@ -140,7 +140,7 @@ public static class PlanChecker
         return EntryBlock==Plan.Blocks.Count-1?null:"The last block must contain "+EntryFile+" at the project root.";
 
     }
-    // Returns the first problem of a plan, or null when it can be built block after block.
+    // Cleans the paths of a plan and returns its first problem, or null when it can be built block after block.
 
 }
 
@@ -178,7 +178,7 @@ public class PlanBuilder
             {
 
                 Plan=JsonSerializer.Deserialize<ProjectPlan>(Answer.Content);
-                Problem=Plan is null?"The plan is empty.":PlanChecker.GetProblem(Plan,EntryFile,MaxFilesPerBlock,IsBlockModeEnabled)??"";
+                Problem=Plan is null?"The plan is empty.":PlanChecker.SetValidated(Plan,EntryFile,MaxFilesPerBlock,IsBlockModeEnabled)??"";
 
             }
             catch(JsonException Error)

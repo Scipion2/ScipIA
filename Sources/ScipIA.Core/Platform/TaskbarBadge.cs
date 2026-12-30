@@ -66,7 +66,7 @@ public class TaskbarBadge : IDisposable
     }
     // Returns the picture size that fits the scale of the screen.
 
-    public bool IsShown(IntPtr Window,byte[]? Picture,string Description)
+    public bool SetShown(IntPtr Window,byte[]? Picture,string Description)
     {
 
         if(!OperatingSystem.IsWindows()||Window==IntPtr.Zero)

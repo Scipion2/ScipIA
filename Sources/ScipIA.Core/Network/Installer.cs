@@ -100,7 +100,7 @@ public class Downloader : IDisposable
 
         // Redirections are followed by hand, to check every address
         Client=new HttpClient(new SocketsHttpHandler { AllowAutoRedirect=false,ConnectTimeout=TimeSpan.FromSeconds(30) }) { Timeout=Timeout.InfiniteTimeSpan };
-        Client.DefaultRequestHeaders.UserAgent.ParseAdd("ScipIA/0.3");
+        Client.DefaultRequestHeaders.UserAgent.ParseAdd("ScipIA/"+typeof(Downloader).Assembly.GetName().Version!.ToString(3));
 
     }
     // Prepares a client bound to the gate and to a list of allowed sites.
