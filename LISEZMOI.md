@@ -1,4 +1,4 @@
-# ScipIA 0.9
+# ScipIA 0.9.1
 
 Assistant IA local : discussion, changement de modèle, création de projets C# et C par blocs.
 

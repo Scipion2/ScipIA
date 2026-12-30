@@ -101,6 +101,7 @@ public partial class MainView : UserControl
         CancelButton.Click+=(Sender,Event)=>SetNoticeClosed();
 
         Clock.Tick+=(Sender,Event)=>SetRefreshed();
+        VersionText.Text="Version "+Phone.VersionNumber/10000+"."+Phone.VersionNumber/100%100+"."+Phone.VersionNumber%100;
 
     }
     // Connects the controls.

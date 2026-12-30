@@ -180,6 +180,7 @@
             </StackPanel>
             <StackPanel Spacing="10">
               <TextBlock Text="Ce téléphone" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock x:Name="VersionText" Classes="Hint" />
               <Button x:Name="PauseButton" Classes="Plain" Content="Fermer la liaison sur ce téléphone" HorizontalAlignment="Stretch" />
               <Button x:Name="ForgetButton" Classes="Plain" Content="Oublier ce PC" HorizontalAlignment="Stretch" />
             </StackPanel>
