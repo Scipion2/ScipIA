@@ -1,4 +1,5 @@
 // Lists the models known by ScipIA and finds their files on disk.
+
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -6,36 +7,17 @@ using ScipIA.Core.Storage;
 
 namespace ScipIA.Core.Engine;
 
-public class ModelProfile
-{
-
-    public string Id { get; set; }="";
-    public string DisplayName { get; set; }="";
-    public string Usage { get; set; }="";
-
-    // Any .gguf file whose name contains this text is accepted
-    public string FilePattern { get; set; }="";
-
-    // Higher means better at code, and slower
-    public int Power { get; set; }
-    public int ContextSize { get; set; }=16384;
-
-    // Longest thinking before an answer, in tokens. -1 removes the limit
-    public int ReasoningBudget { get; set; }=1536;
-
-    // Way of loading the file: auto, or none when a measure proved it faster
-    public string LoadMode { get; set; }="auto";
-
-    // Extra llama-server arguments, editable in catalogue.json
-    public List<string> Arguments { get; set; }=new List<string>();
-
-}
-
 public class ModelCatalog
 {
 
     private readonly AppPaths Paths;
+    // Time during which the list of the files is not read again: the phone asks for it every second
+    private static readonly TimeSpan FILES_DURATION=TimeSpan.FromSeconds(5);
+
     private readonly string CatalogPath;
+    private readonly object FilesLock=new object();
+    private string[] Files=[];
+    private DateTime FilesEnd=DateTime.MinValue;
 
     public List<ModelProfile> Profiles { get; }
 
@@ -95,6 +77,8 @@ public class ModelCatalog
     public void SetOfferAdded(ModelOffer Offer)
     {
 
+        SetFilesForgotten();
+
         if(GetProfile(Offer.Id) is not null)
             return;
 
@@ -146,22 +130,50 @@ public class ModelCatalog
     }
     // Finds a profile by its identifier.
 
+    private string[] GetFiles()
+    {
+
+        lock(FilesLock)
+        {
+
+            if(DateTime.UtcNow<FilesEnd)
+                return Files;
+
+            Files=Directory.GetFiles(Paths.Models,"*.gguf",SearchOption.AllDirectories);
+            Array.Sort(Files,StringComparer.OrdinalIgnoreCase);
+            FilesEnd=DateTime.UtcNow+FILES_DURATION;
+
+            return Files;
+
+        }
+
+    }
+    // Lists the model files, read from the disk every five seconds at most.
+
+    public void SetFilesForgotten()
+    {
+
+        lock(FilesLock)
+            FilesEnd=DateTime.MinValue;
+
+    }
+    // Reads the disk again at the next request.
+
     public string? GetModelFile(ModelProfile Profile)
     {
 
-        string[] Files=Directory.GetFiles(Paths.Models,"*.gguf",SearchOption.AllDirectories);
-        Array.Sort(Files,StringComparer.OrdinalIgnoreCase);
+        string[] Known=GetFiles();
 
-        for(int Index=0;Index<Files.Length;Index++)
+        for(int Index=0;Index<Known.Length;Index++)
         {
 
-            string Name=Path.GetFileName(Files[Index]);
+            string Name=Path.GetFileName(Known[Index]);
 
             // mmproj and mtp files are companions of a model, not models
             bool IsCompanion=Name.StartsWith("mmproj",StringComparison.OrdinalIgnoreCase)||Name.StartsWith("mtp",StringComparison.OrdinalIgnoreCase);
 
             if(!IsCompanion&&Name.Contains(Profile.FilePattern,StringComparison.OrdinalIgnoreCase))
-                return Files[Index];
+                return Known[Index];
 
         }
 

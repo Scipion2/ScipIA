@@ -131,8 +131,27 @@ public partial class SettingsView : UserControl
     {
 
         Grid Row=new Grid { ColumnDefinitions=new ColumnDefinitions("120,230,*,Auto") };
-        TextBlock Label=new TextBlock { Text=Result.Label!=""?Result.Label:Result.IsReady?"Prêt":"Manque",FontSize=14,FontWeight=FontWeight.SemiBold,TextAlignment=TextAlignment.Center,Foreground=Result.IsReady?Brushes.White:(IBrush)Application.Current!.FindResource("Ink")! };
-        Border State=new Border { Background=(IBrush)Application.Current!.FindResource(Result.IsReady?"Blue":Result.IsModel?"Ivory":"SoftRose")!,CornerRadius=new CornerRadius(6),Padding=new Thickness(0,3),Margin=new Thickness(0,0,14,0),VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center,Child=Label };
+        TextBlock Label=new TextBlock
+        {
+
+            Text=Result.Label!=""?Result.Label:Result.IsReady?"Prêt":"Manque",
+            FontSize=14,
+            FontWeight=FontWeight.SemiBold,
+            TextAlignment=TextAlignment.Center,
+            Foreground=Result.IsReady?Brushes.White:(IBrush)Application.Current!.FindResource("Ink")!
+
+        };
+        Border State=new Border
+        {
+
+            Background=(IBrush)Application.Current!.FindResource(Result.IsReady?"Blue":Result.IsModel?"Ivory":"SoftRose")!,
+            CornerRadius=new CornerRadius(6),
+            Padding=new Thickness(0,3),
+            Margin=new Thickness(0,0,14,0),
+            VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center,
+            Child=Label
+
+        };
         TextBlock Name=new TextBlock { Text=Result.Name,VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center };
         SelectableTextBlock Detail=new SelectableTextBlock { Text=Result.Detail,TextWrapping=TextWrapping.Wrap,VerticalAlignment=Avalonia.Layout.VerticalAlignment.Center };
         Grid.SetColumn(Name,1);
@@ -204,7 +223,10 @@ public partial class SettingsView : UserControl
         InstallButton.IsVisible=true;
         InstallCloseButton.Content="Annuler";
         InstallTitle.Text="Télécharger "+Target.Name+" ?";
-        InstallText.Text="Environ "+GetSizeText(Target.InstallSize)+", depuis "+(Target.IsModel?"huggingface.co":Target.InstallId==InstallCatalog.DOTNET_ID?"microsoft.com":"github.com")+" vers "+Path.Combine(Path.GetDirectoryName(Session!.ProjectsFolder)!,Target.IsModel?"Modeles":"Outils")+".\nInternet s'ouvre pour 1 heure au plus et se coupe dès la fin. Une coupure ne fait rien perdre : relance pour reprendre.";
+        InstallText.Text="Environ "+GetSizeText(Target.InstallSize)+", depuis "
+            +(Target.IsModel?"huggingface.co":Target.InstallId==InstallCatalog.DOTNET_ID?"microsoft.com":"github.com")+" vers "
+            +Path.Combine(Path.GetDirectoryName(Session!.ProjectsFolder)!,Target.IsModel?"Modeles":"Outils")
+            +".\nInternet s'ouvre pour 1 heure au plus et se coupe dès la fin. Une coupure ne fait rien perdre : relance pour reprendre.";
         InstallPanel.BringIntoView();
 
     }
@@ -286,7 +308,9 @@ public partial class SettingsView : UserControl
             return;
 
         InstallBar.Value=100.0*Step.Received/Step.Total;
-        InstallText.Text=Step.Received==Step.Total?"Vérification de "+Step.FileName+", cela peut prendre quelques minutes.":Step.FileName+" : "+GetSizeText(Step.Received)+" sur "+GetSizeText(Step.Total);
+        InstallText.Text=Step.Received==Step.Total
+            ?"Vérification de "+Step.FileName+", cela peut prendre quelques minutes."
+            :Step.FileName+" : "+GetSizeText(Step.Received)+" sur "+GetSizeText(Step.Total);
 
     }
     // Refreshes the bar.
@@ -314,7 +338,7 @@ public partial class SettingsView : UserControl
         {
 
             string Name=Session!.Model!.DisplayName;
-            string Report=IsComparing?await Task.Run(()=>Session.GetBestLoadModeAsync(Source.Token)):(await Task.Run(()=>Session.GetSpeedAsync(Source.Token))).GetText();
+            string Report=IsComparing?await Task.Run(()=>Session.SetBestLoadModeAsync(Source.Token)):(await Task.Run(()=>Session.GetSpeedAsync(Source.Token))).GetText();
             SpeedText.Text=Name+"\n"+Report;
 
         }

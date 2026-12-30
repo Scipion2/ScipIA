@@ -89,7 +89,7 @@ public class SecureChannel : IDisposable
 
             LinkFrame First=await Channel.GetReceivedAsync(MAX_FIRST_FRAME_SIZE,Cancellation);
 
-            return (Channel,DeviceId,First.Hello??throw new CryptographicException("Presentation absente."));
+            return (Channel,DeviceId,First.Hello??throw new CryptographicException("Présentation absente."));
 
         }
         catch
@@ -168,7 +168,8 @@ public class SecureChannel : IDisposable
         (Answer??Other).CopyTo(Whole,Opening.Length);
         byte[] Salt=SHA256.HashData(Whole);
 
-        return (HKDF.DeriveKey(HashAlgorithmName.SHA256,Secret,KEY_SIZE,Salt,Encoding.ASCII.GetBytes("ScipIA phone to computer")),HKDF.DeriveKey(HashAlgorithmName.SHA256,Secret,KEY_SIZE,Salt,Encoding.ASCII.GetBytes("ScipIA computer to phone")));
+        return (HKDF.DeriveKey(HashAlgorithmName.SHA256,Secret,KEY_SIZE,Salt,Encoding.ASCII.GetBytes("ScipIA phone to computer")),
+            HKDF.DeriveKey(HashAlgorithmName.SHA256,Secret,KEY_SIZE,Salt,Encoding.ASCII.GetBytes("ScipIA computer to phone")));
 
     }
     // Mixes the shared key, a temporary exchange and both first messages.

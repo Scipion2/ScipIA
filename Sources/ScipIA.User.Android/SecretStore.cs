@@ -38,7 +38,11 @@ public class SecretStore
             return Key;
 
         KeyGenerator Maker=KeyGenerator.GetInstance(KeyProperties.KeyAlgorithmAes,STORE)!;
-        Maker.Init(new KeyGenParameterSpec.Builder(KEY_NAME,KeyStorePurpose.Encrypt|KeyStorePurpose.Decrypt).SetBlockModes(KeyProperties.BlockModeGcm)!.SetEncryptionPaddings(KeyProperties.EncryptionPaddingNone)!.SetKeySize(256)!.Build());
+        Maker.Init(new KeyGenParameterSpec.Builder(KEY_NAME,KeyStorePurpose.Encrypt|KeyStorePurpose.Decrypt)
+            .SetBlockModes(KeyProperties.BlockModeGcm)!
+            .SetEncryptionPaddings(KeyProperties.EncryptionPaddingNone)!
+            .SetKeySize(256)!
+            .Build());
 
         return Maker.GenerateKey()!;
 

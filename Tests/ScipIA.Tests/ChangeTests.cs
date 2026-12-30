@@ -3,11 +3,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using ScipIA.Core.Agent;
-using ScipIA.Core.Compilers;
 using ScipIA.Core.Engine;
 using ScipIA.Core.Network;
 using ScipIA.Core.Permissions;
@@ -121,7 +119,7 @@ public static class ChangeTests
         // The first review works, the second one breaks the program and must be thrown away
         ScriptedEngine Engine=new ScriptedEngine(Lazy,GREETER,Bad,ENTRY.Replace("Greeter","Unknown")) { IsReviewing=true };
         ProjectState State=GetState();
-        await new ProjectBuilder(Paths,Engine,new CountingApprover(),Line=>{}).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,Engine,new CountingApprover(),Line=>{}).SetProjectBuiltAsync(State,CancellationToken.None);
         ProjectWorkspace Workspace=new ProjectWorkspace(Paths,"Demo");
         SetChecked(State.Status==BuildStatus.Completed,"Projet non termine : "+State.Report);
         SetChecked(!Workspace.GetText("Greeting/Greeter.cs")!.Contains("var "),"Relecture perdue");
@@ -136,7 +134,7 @@ public static class ChangeTests
         AppPaths Paths=GetPaths();
         ProjectState State=GetState();
         CountingApprover Approver=new CountingApprover();
-        await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,ENTRY),Approver,Line=>{}).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,new ScriptedEngine(GREETER,ENTRY),Approver,Line=>{}).SetProjectBuiltAsync(State,CancellationToken.None);
         ProjectWorkspace Workspace=new ProjectWorkspace(Paths,"Demo");
         string FirstGreeter=Workspace.GetText("Greeting/Greeter.cs")!;
 
@@ -192,11 +190,11 @@ public static class ChangeTests
         }
 
         // Computer switched off in the middle: the resume puts the copy back
-        string Snapshot=new ProjectHistory(Paths).GetNewSnapshot(State);
+        string Snapshot=new ProjectHistory(Paths).SetNewSnapshot(State);
         File.WriteAllText(Path.Combine(Workspace.Folder,"Program.cs"),"cut");
         State.PendingSnapshot=Snapshot;
         State.Status=BuildStatus.Running;
-        await new ProjectBuilder(Paths,new ScriptedEngine(),Approver,Line=>{}).SetProjectAsync(State,CancellationToken.None);
+        await new ProjectBuilder(Paths,new ScriptedEngine(),Approver,Line=>{}).SetProjectBuiltAsync(State,CancellationToken.None);
         SetChecked(State.Status==BuildStatus.Completed&&Workspace.GetText("Program.cs")!.Contains("Farewell")&&State.PendingSnapshot=="","Reprise apres coupure ratee");
 
         // Undone, the added file goes away
@@ -218,15 +216,15 @@ public static class ChangeTests
         {
 
             ChangePlan Plan=new ChangePlan { Files=[new PlannedChange { Path=Dangerous[Index] }] };
-            SetChecked(ChangeBuilder.GetProblem(Plan,State) is not null,"Fichier accepte : "+Dangerous[Index]);
+            SetChecked(ChangeBuilder.SetValidated(Plan,State) is not null,"Fichier accepte : "+Dangerous[Index]);
 
         }
 
         ChangePlan Case=new ChangePlan { Files=[new PlannedChange { Path="greeting/greeter.cs" }] };
-        SetChecked(ChangeBuilder.GetProblem(Case,State) is null&&Case.Files[0].Path=="Greeting/Greeter.cs","Casse differente mal traitee");
-        SetChecked(ChangeBuilder.GetProblem(new ChangePlan { NeedsStyle=true },State) is null,"Changement de style refuse");
+        SetChecked(ChangeBuilder.SetValidated(Case,State) is null&&Case.Files[0].Path=="Greeting/Greeter.cs","Casse differente mal traitee");
+        SetChecked(ChangeBuilder.SetValidated(new ChangePlan { NeedsStyle=true },State) is null,"Changement de style refuse");
         State.HasWindow=false;
-        SetChecked(ChangeBuilder.GetProblem(new ChangePlan { NeedsStyle=true },State) is not null,"Style accepte sans fenetre");
+        SetChecked(ChangeBuilder.SetValidated(new ChangePlan { NeedsStyle=true },State) is not null,"Style accepte sans fenetre");
 
         // A wrong answer is explained to the model, which corrects it
         ScriptedEngine Engine=new ScriptedEngine("rien","{\"Summary\":\"x\",\"NeedsStyle\":false,\"Files\":[]}","{\"Summary\":\"Texte\",\"NeedsStyle\":false,\"Files\":[{\"Path\":\"Program.cs\",\"Change\":\"y\"}]}");

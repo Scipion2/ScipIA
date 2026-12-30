@@ -87,7 +87,9 @@ public partial class PhoneView : UserControl
         if(Address is null)
         {
 
-            Problem=IsNetworkInstalled()?"Tailscale n'est pas connecté sur ce PC. Ouvre-le, connecte-toi, puis réessaie.":"Tailscale n'est pas installé sur ce PC. Clique sur Installer Tailscale : Windows te demandera ton accord. Connecte-toi ensuite dans Tailscale, avec le même compte que sur le téléphone.";
+            Problem=IsNetworkInstalled()
+                ?"Tailscale n'est pas connecté sur ce PC. Ouvre-le, connecte-toi, puis réessaie."
+                :"Tailscale n'est pas installé sur ce PC. Clique sur Installer Tailscale : Windows te demandera ton accord. Connecte-toi ensuite dans Tailscale, avec le même compte que sur le téléphone.";
             SetRefreshed();
 
             return false;
@@ -186,7 +188,9 @@ public partial class PhoneView : UserControl
 
         string Shown=Problem==""?Link.Problem:Problem;
         LinkTitle.Text=IsOpen?"Liaison active, reste "+ActivityTracker.GetDurationText(Remaining):"Liaison coupée";
-        LinkText.Text=IsOpen?"Seuls les téléphones autorisés, connectés à ton réseau Tailscale, peuvent joindre ScipIA ("+Address+").":"Active la liaison avant de partir. Elle se coupe seule après 6 heures, et peut être prolongée depuis le téléphone tant qu'elle est ouverte. Le moteur d'IA reste hors ligne.";
+        LinkText.Text=IsOpen
+            ?"Seuls les téléphones autorisés, connectés à ton réseau Tailscale, peuvent joindre ScipIA ("+Address+")."
+            :"Active la liaison avant de partir. Elle se coupe seule après 6 heures, et peut être prolongée depuis le téléphone tant qu'elle est ouverte. Le moteur d'IA reste hors ligne.";
         ProblemText.Text=Shown;
         ProblemText.IsVisible=Shown!="";
         StartButton.IsVisible=!IsOpen;
@@ -278,7 +282,8 @@ public partial class PhoneView : UserControl
         Grid Row=new Grid { ColumnDefinitions=new ColumnDefinitions("*,Auto") };
         StackPanel Texts=new StackPanel { Spacing=2,VerticalAlignment=VerticalAlignment.Center };
         Texts.Children.Add(new TextBlock { Text=IsAsked?"Révoquer "+Device.Name+" ?":Device.Name,FontWeight=FontWeight.SemiBold });
-        TextBlock Detail=new TextBlock { Text=IsAsked?"Il est coupé tout de suite et ne pourra revenir qu'avec un nouveau code.":IsConnected?"Connecté":"Vu le "+Device.LastSeen.ToLocalTime().ToString("dd/MM/yyyy à HH:mm") };
+        string State=IsConnected?"Connecté":"Vu le "+Device.LastSeen.ToLocalTime().ToString("dd/MM/yyyy à HH:mm");
+        TextBlock Detail=new TextBlock { Text=IsAsked?"Il est coupé tout de suite et ne pourra revenir qu'avec un nouveau code.":State };
         Detail.Classes.Add("Hint");
         Texts.Children.Add(Detail);
 
@@ -309,7 +314,17 @@ public partial class PhoneView : UserControl
         Row.Children.Add(Texts);
         Row.Children.Add(Buttons);
 
-        return new Border { Background=Brushes.White,BorderBrush=(IBrush)Application.Current!.FindResource("Line")!,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(8),Padding=new Thickness(16,12),Child=Row };
+        return new Border
+        {
+
+            Background=Brushes.White,
+            BorderBrush=(IBrush)Application.Current!.FindResource("Line")!,
+            BorderThickness=new Thickness(1),
+            CornerRadius=new CornerRadius(8),
+            Padding=new Thickness(16,12),
+            Child=Row
+
+        };
 
     }
     // Shows a phone with its revocation, confirmed by a second click.
@@ -335,7 +350,7 @@ public partial class PhoneView : UserControl
         if(Link!.GetRemaining()==TimeSpan.Zero&&!SetStarted())
             return;
 
-        PairingCode Code=Link.GetNewPairing(Address!.ToString());
+        PairingCode Code=Link.SetNewPairing(Address!.ToString());
         CodePicture.Data=GetPicture(Code.GetQrText());
         CodeText.Text="Adresse  "+Code.Address+"\nCode     "+Code.GetGroupedSecret();
         CodePanel.IsVisible=true;
@@ -357,7 +372,15 @@ public partial class PhoneView : UserControl
     public static Geometry GetPicture(string Text)
     {
 
-        BitMatrix Matrix=new QRCodeWriter().encode(Text,BarcodeFormat.QR_CODE,0,0,new Dictionary<EncodeHintType,object> { [EncodeHintType.MARGIN]=0,[EncodeHintType.ERROR_CORRECTION]=ZXing.QrCode.Internal.ErrorCorrectionLevel.M });
+        Dictionary<EncodeHintType,object> Options=new Dictionary<EncodeHintType,object>
+        {
+
+            [EncodeHintType.MARGIN]=0,
+            [EncodeHintType.ERROR_CORRECTION]=ZXing.QrCode.Internal.ErrorCorrectionLevel.M
+
+        };
+
+        BitMatrix Matrix=new QRCodeWriter().encode(Text,BarcodeFormat.QR_CODE,0,0,Options);
         StreamGeometry Picture=new StreamGeometry();
         using StreamGeometryContext Pen=Picture.Open();
 

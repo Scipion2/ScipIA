@@ -1,8 +1,8 @@
 // Finds, checks and installs the new versions of ScipIA published on GitHub.
+
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,24 +12,6 @@ using System.Threading.Tasks;
 using ScipIA.Core.Storage;
 
 namespace ScipIA.Core.Network;
-
-public class UpdateFile
-{
-
-    public string FileName { get; set; }="";
-    public long Size { get; set; }
-    public string Hash { get; set; }="";
-
-}
-
-public class UpdateRelease
-{
-
-    public string Version { get; set; }="";
-    public string Notes { get; set; }="";
-    public UpdateFile Installer { get; set; }=new UpdateFile();
-
-}
 
 public class Updater
 {
@@ -111,12 +93,19 @@ public class Updater
         Checker.ImportSubjectPublicKeyInfo(Convert.FromBase64String(Key),out int Ignored);
         byte[] Seal=new byte[256];
 
-        if(!Convert.TryFromBase64String(Signature.Trim(),Seal,out int Size)||!Checker.VerifyData(Encoding.UTF8.GetBytes(Text),Seal.AsSpan(0,Size),HashAlgorithmName.SHA256,DSASignatureFormat.Rfc3279DerSequence))
+        if(!Convert.TryFromBase64String(Signature.Trim(),Seal,out int Size)
+                ||!Checker.VerifyData(Encoding.UTF8.GetBytes(Text),Seal.AsSpan(0,Size),HashAlgorithmName.SHA256,DSASignatureFormat.Rfc3279DerSequence))
             throw new InvalidDataException("Mise à jour refusée : elle n'est pas signée par l'auteur de ScipIA.");
 
         UpdateRelease Release=JsonSerializer.Deserialize<UpdateRelease>(Text)??throw new InvalidDataException("Mise à jour illisible.");
 
-        if(!Version.TryParse(Release.Version,out Version? Published)||Published.Build<0||Published.Revision>=0||!FILE_NAME.IsMatch(Release.Installer.FileName)||Release.Installer.Hash.Length!=64||Release.Installer.Size<=0||Release.Installer.Size>MAX_SIZE)
+        if(!Version.TryParse(Release.Version,out Version? Published)
+                ||Published.Build<0
+                ||Published.Revision>=0
+                ||!FILE_NAME.IsMatch(Release.Installer.FileName)
+                ||Release.Installer.Hash.Length!=64
+                ||Release.Installer.Size<=0
+                ||Release.Installer.Size>MAX_SIZE)
             throw new InvalidDataException("Mise à jour illisible.");
 
         // An old version, even signed, is never put back
@@ -149,7 +138,9 @@ public class Updater
         using OnlineGate Door=new OnlineGate();
         Door.SetOnline(OnlineGate.MAX_DURATION);
         using Downloader Client=new Downloader(Door,IsAllowed);
-        await Client.SetDownloadedAsync(new InstallFile(BaseAddress+"download/v"+Release.Version+"/"+Release.Installer.FileName,Release.Installer.FileName,Release.Installer.Size,Release.Installer.Hash),SetupPath,Progress,Cancellation);
+        await Client.SetDownloadedAsync(new InstallFile(BaseAddress+"download/v"+Release.Version+"/"+Release.Installer.FileName,
+            Release.Installer.FileName,Release.Installer.Size,Release.Installer.Hash),
+            SetupPath,Progress,Cancellation);
 
     }
     // Downloads the installer, or resumes it.

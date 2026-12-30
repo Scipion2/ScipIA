@@ -197,7 +197,7 @@ public static class LinkTests
         Server.SetStarted(IPAddress.Loopback,0);
         SetChecked(Server.GetRemaining()>TimeSpan.FromHours(5.9)&&Server.GetRemaining()<=TimeSpan.FromHours(6),"Duree differente de six heures");
 
-        PairingCode Shown=Server.GetNewPairing("127.0.0.1");
+        PairingCode Shown=Server.SetNewPairing("127.0.0.1");
         PairingCode Read=PairingCode.GetCode(Shown.GetQrText())??throw new InvalidOperationException("QR code illisible");
         PairedComputer Computer=await LinkClient.GetPairedAsync(Read,"Pixel de test",CancellationToken.None);
         SetChecked(Computer.DeviceId!=Read.GetDeviceId()&&Computer.Key!=Convert.ToBase64String(Read.GetKey()),"Le code sert de cle definitive");
@@ -251,7 +251,7 @@ public static class LinkTests
         ScriptedDesk Desk=new ScriptedDesk();
         using LinkServer Server=new LinkServer(Path.Combine(GetFolder(),"telephones.dat"),Desk);
         Server.SetStarted(IPAddress.Loopback,0);
-        PairedComputer Computer=await LinkClient.GetPairedAsync(Server.GetNewPairing("127.0.0.1"),"Pixel",CancellationToken.None);
+        PairedComputer Computer=await LinkClient.GetPairedAsync(Server.SetNewPairing("127.0.0.1"),"Pixel",CancellationToken.None);
 
         // Right identity, wrong key
         using TcpClient Thief=new TcpClient();

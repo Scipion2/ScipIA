@@ -161,7 +161,7 @@ public class PhoneSystem : IPhoneSystem
 
         MainActivity Screen=GetScreen();
 
-        if(!await PackageSetup.IsAllowedAsync(Screen))
+        if(!await PackageSetup.SetAllowedAsync(Screen))
             throw new System.IO.IOException("Android n'autorise pas ScipIA à installer une application. Accepte, ou passe par le Play Store.");
 
         string FilePath=System.IO.Path.Combine(Owner.CacheDir!.AbsolutePath,"tailscale.apk");
@@ -231,7 +231,7 @@ public class PhoneSystem : IPhoneSystem
         try
         {
 
-            if(!await PackageSetup.IsAllowedAsync(Screen))
+            if(!await PackageSetup.SetAllowedAsync(Screen))
                 throw new System.IO.IOException("Android n'autorise pas ScipIA à installer sa mise à jour.");
 
             // Android refuses a file that is not signed with the key of this application
@@ -264,7 +264,10 @@ public class PhoneSystem : IPhoneSystem
         if(OperatingSystem.IsAndroidVersionAtLeast(30))
         {
 
-            BiometricPrompt Prompt=new BiometricPrompt.Builder(Screen).SetTitle("Ouvrir ScipIA").SetAllowedAuthenticators((int)(BiometricManagerAuthenticators.BiometricStrong|BiometricManagerAuthenticators.DeviceCredential)).Build();
+            BiometricPrompt Prompt=new BiometricPrompt.Builder(Screen)
+                .SetTitle("Ouvrir ScipIA")
+                .SetAllowedAuthenticators((int)(BiometricManagerAuthenticators.BiometricStrong|BiometricManagerAuthenticators.DeviceCredential))
+                .Build();
             Prompt.Authenticate(new CancellationSignal(),Screen.MainExecutor!,new UnlockCallback(Answer));
 
             return Answer.Task;

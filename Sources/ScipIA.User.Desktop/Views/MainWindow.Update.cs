@@ -62,7 +62,8 @@ public partial class MainWindow : Window
     private void SetUpdateShown(UpdateRelease Release)
     {
 
-        UpdateText.Text="ScipIA "+Release.Version+" remplace la "+ScipiaSession.CurrentVersion.ToString(3)+". Tes projets, tes modèles et tes réglages restent en place."+(Release.Notes==""?"":"\n\n"+Release.Notes);
+        UpdateText.Text="ScipIA "+Release.Version+" remplace la "+ScipiaSession.CurrentVersion.ToString(3)
+            +". Tes projets, tes modèles et tes réglages restent en place."+(Release.Notes==""?"":"\n\n"+Release.Notes);
         UpdateQuestion.Text="Veux-tu l'installer maintenant, ou au prochain lancement ?";
         UpdateBar.IsVisible=false;
         UpdateButtons.IsVisible=true;

@@ -311,8 +311,24 @@ Section /o "Modèles et outils posés à côté" CopySection
 SectionEnd
 ; Copies the folders brought from another computer, so nothing has to be downloaded.
 
+!macro SetSourcesAside NAME
+    ${If} ${FileExists} "$INSTDIR\${NAME}\*.*"
+        RMDir /r "$INSTDIR\${NAME}.ancien"
+        ClearErrors
+        Rename "$INSTDIR\${NAME}" "$INSTDIR\${NAME}.ancien"
+        ${If} ${Errors}
+            MessageBox MB_OK|MB_ICONEXCLAMATION "Le dossier ${NAME} est utilisé par un autre programme. Ferme-le, puis relance l'installateur." /SD IDOK
+            SetErrorLevel 6
+            Return
+        ${EndIf}
+    ${EndIf}
+!macroend
+; Keeps the previous code aside: mixed with the new one, it would no longer compile.
+
 Section /o "Code source de ScipIA" SourceSection
 
+    !insertmacro SetSourcesAside "Sources"
+    !insertmacro SetSourcesAside "Tests"
     SetOutPath "$INSTDIR"
     File "${CONTENT}\Directory.Build.props"
     SetOutPath "$INSTDIR\Sources"
@@ -328,7 +344,7 @@ SectionEnd
 !insertmacro MUI_DESCRIPTION_TEXT ${DesktopSection} "Une icône sur le bureau, en plus du menu Démarrer."
 !insertmacro MUI_DESCRIPTION_TEXT ${NetworkSection} "Le réseau privé entre ce PC et ton téléphone. Télécharge environ 170 Mo depuis tailscale.com."
 !insertmacro MUI_DESCRIPTION_TEXT ${CopySection} "Copie les dossiers Modeles et Outils placés à côté de l'installateur. Aucun téléchargement."
-!insertmacro MUI_DESCRIPTION_TEXT ${SourceSection} "Le code et les tests de ScipIA. Inutile pour s'en servir."
+!insertmacro MUI_DESCRIPTION_TEXT ${SourceSection} "Le code et les tests de ScipIA. Inutile pour s'en servir. Le code déjà présent est gardé dans Sources.ancien."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END
 
 Function .onInstSuccess
@@ -451,6 +467,8 @@ Section /o "un.Code source" RemoveSources
 
     RMDir /r "$INSTDIR\Sources"
     RMDir /r "$INSTDIR\Tests"
+    RMDir /r "$INSTDIR\Sources.ancien"
+    RMDir /r "$INSTDIR\Tests.ancien"
     RMDir /r "$INSTDIR\Installation"
     Delete "$INSTDIR\Directory.Build.props"
 

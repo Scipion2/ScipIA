@@ -188,32 +188,4 @@ public class ProjectWorkspace
     }
     // Writes a file listed in the approved batch, after saving its previous version.
 
-    public bool SetPreviousText(string RelativePath)
-    {
-
-        string Normalized=GetNormalizedPath(RelativePath);
-        string FullPath=GetFullPath(Normalized);
-        string BackupFolder=Path.GetDirectoryName(Path.Combine(Paths.Backups,Name,Normalized))!;
-
-        if(!Directory.Exists(BackupFolder))
-            return false;
-
-        string[] Versions=Directory.GetFiles(BackupFolder,Path.GetFileName(Normalized)+".*");
-
-        if(Versions.Length==0)
-            return false;
-
-        Array.Sort(Versions,StringComparer.Ordinal);
-        lock(FILE_LOCK)
-        {
-
-            File.Move(Versions[Versions.Length-1],FullPath,true);
-
-        }
-
-        return true;
-
-    }
-    // Restores the last saved version of a file, returns false when there is none.
-
 }

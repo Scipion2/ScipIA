@@ -89,14 +89,25 @@ public class LlamaServerEngine : IChatEngine
         SetStopped();
         SetOrphanStopped();
 
-        ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle selectionne.");
+        ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle sélectionné.");
         string ServerPath=GetServerPath()??throw new FileNotFoundException("llama-server est absent du dossier Outils.");
         string ModelFile=Catalog.GetModelFile(Profile)??throw new FileNotFoundException("Fichier du modèle introuvable : "+Profile.DisplayName);
         int Port=GetFreePort();
         string ApiKey=Convert.ToHexString(RandomNumberGenerator.GetBytes(24));
 
-        ProcessStartInfo Info=new ProcessStartInfo(ServerPath) { UseShellExecute=false,CreateNoWindow=true,RedirectStandardError=true,RedirectStandardOutput=true,WorkingDirectory=Path.GetDirectoryName(ServerPath)! };
-        string[] Arguments=["--offline","--host","127.0.0.1","--port",Port.ToString(),"-m",ModelFile,"-c",Profile.ContextSize.ToString(),"-np","1","--load-mode",Profile.LoadMode,"--reasoning-budget",Profile.ReasoningBudget.ToString(),"--reasoning-budget-message","\nI have analysed enough. I now write the final answer.\n"];
+        ProcessStartInfo Info=new ProcessStartInfo(ServerPath)
+        {
+
+            UseShellExecute=false,
+            CreateNoWindow=true,
+            RedirectStandardError=true,
+            RedirectStandardOutput=true,
+            WorkingDirectory=Path.GetDirectoryName(ServerPath)!
+
+        };
+        string[] Arguments=["--offline","--host","127.0.0.1","--port",Port.ToString(),"-m",ModelFile,"-c",Profile.ContextSize.ToString(),"-np",
+            "1","--load-mode",Profile.LoadMode,"--reasoning-budget",Profile.ReasoningBudget.ToString(),"--reasoning-budget-message",
+            "\nI have analysed enough. I now write the final answer.\n"];
 
         for(int Index=0;Index<Arguments.Length;Index++)
             Info.ArgumentList.Add(Arguments[Index]);

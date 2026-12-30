@@ -1,44 +1,11 @@
 // Knows at any time what ScipIA is doing, so the user never has to guess.
+
 using System;
 using System.IO;
+using System.Text;
 using ScipIA.Core.Engine;
 
 namespace ScipIA.Core.Agent;
-
-public enum ActivityState
-{
-
-    Ready,
-    Working,
-    Waiting,
-    Completed,
-
-    // Stopped or refused by the user, nothing is wrong
-    Stopped,
-
-    // Error or block that cannot go on alone
-    Failed
-
-}
-
-public class ActivitySnapshot
-{
-
-    public ActivityState State { get; init; }
-    public string Task { get; init; }="";
-    public string Detail { get; init; }="";
-
-    // Grows with each new state, so an event can be announced once
-    public long ChangeCount { get; init; }
-
-    // Time since the state changed, and since the last sign of life
-    public TimeSpan Elapsed { get; init; }
-    public TimeSpan Silence { get; init; }
-
-    // True when a working agent gives no sign for too long
-    public bool IsSilent { get; init; }
-
-}
 
 public class ActivityTracker
 {
@@ -48,11 +15,14 @@ public class ActivityTracker
     // Loading a model from a slow disk is silent by nature
     public static readonly TimeSpan LOADING_ALERT=TimeSpan.FromMinutes(8);
 
+    private const int MAX_LIVE_LENGTH=6000;
+    private const int KEPT_LIVE_LENGTH=4000;
+
     private readonly object Lock=new object();
     private ActivityState State=ActivityState.Ready;
     private string Task="Prêt";
     private string Detail="";
-    private string LiveText="";
+    private readonly StringBuilder LiveText=new StringBuilder();
     private long ChangeCount;
     private string? JournalPath;
     private EngineStage? Stage;
@@ -109,14 +79,17 @@ public class ActivityTracker
 
             // The live text restarts with each request
             if(Sign.Stage is EngineStage.Loading or EngineStage.Reading)
-                LiveText="";
+                LiveText.Clear();
 
             Stage=Sign.Stage;
             LastSign=DateTime.UtcNow;
             Detail=Sign.GetText();
 
-            if(Sign.Piece!="")
-                LiveText=(LiveText+Sign.Piece).Length>6000?(LiveText+Sign.Piece).Substring((LiveText+Sign.Piece).Length-4000):LiveText+Sign.Piece;
+            LiveText.Append(Sign.Piece);
+
+            // Only the end is shown. Cut by large steps, so the text is not moved at each piece
+            if(LiveText.Length>MAX_LIVE_LENGTH)
+                LiveText.Remove(0,LiveText.Length-KEPT_LIVE_LENGTH);
 
         }
 
@@ -132,7 +105,18 @@ public class ActivityTracker
             TimeSpan Silence=DateTime.UtcNow-LastSign;
             TimeSpan Alert=Stage==EngineStage.Loading?LOADING_ALERT:SILENCE_ALERT;
 
-            return new ActivitySnapshot { State=State,Task=Task,Detail=Detail,ChangeCount=ChangeCount,Elapsed=DateTime.UtcNow-Start,Silence=Silence,IsSilent=State==ActivityState.Working&&Silence>Alert };
+            return new ActivitySnapshot
+            {
+
+                State=State,
+                Task=Task,
+                Detail=Detail,
+                ChangeCount=ChangeCount,
+                Elapsed=DateTime.UtcNow-Start,
+                Silence=Silence,
+                IsSilent=State==ActivityState.Working&&Silence>Alert
+
+            };
 
         }
 
@@ -143,7 +127,7 @@ public class ActivityTracker
     {
 
         lock(Lock)
-            return LiveText;
+            return LiveText.ToString();
 
     }
     // Returns the end of what the model is thinking or writing.
@@ -187,7 +171,17 @@ public class ActivityTracker
     public static string GetStateName(ActivityState State)
     {
 
-        return State switch { ActivityState.Working=>"Au travail",ActivityState.Waiting=>"T'attend",ActivityState.Completed=>"Terminé",ActivityState.Stopped=>"Arrêté",ActivityState.Failed=>"Bloqué",_=>"Prêt" };
+        return State switch
+        {
+
+            ActivityState.Working=>"Au travail",
+            ActivityState.Waiting=>"T'attend",
+            ActivityState.Completed=>"Terminé",
+            ActivityState.Stopped=>"Arrêté",
+            ActivityState.Failed=>"Bloqué",
+            _=>"Prêt"
+
+        };
 
     }
     // Returns the French name of a state.

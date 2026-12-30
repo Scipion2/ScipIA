@@ -1,9 +1,7 @@
 // Describes what the agent wants to do, so the user can accept or refuse it as a whole.
+
 using System;
 using System.Collections.Generic;
-using System.Threading;
-using System.Threading.Tasks;
-using ScipIA.Core.Engine;
 
 namespace ScipIA.Core.Permissions;
 
@@ -30,16 +28,5 @@ public class Batch
 
     }
     // Tells whether a file belongs to the batch shown to the user.
-
-}
-
-public interface IBatchApprover
-{
-
-    // Shows the batch to the user and returns true only on an explicit yes
-    Task<bool> IsApprovedAsync(Batch Request,CancellationToken Cancellation);
-
-    // Asks before using a stronger and slower model on a stuck block
-    Task<bool> IsModelChangeApprovedAsync(ModelProfile Stronger,string Reason,CancellationToken Cancellation);
 
 }

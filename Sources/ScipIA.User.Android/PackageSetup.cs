@@ -5,7 +5,6 @@ using System.Threading.Tasks;
 using Android.App;
 using Android.Content;
 using Android.Content.PM;
-using Android.OS;
 using Android.Provider;
 
 namespace ScipIA.User.Android;
@@ -16,7 +15,7 @@ public static class PackageSetup
     private const int SOURCE_REQUEST=43;
     private const string RESULT_ACTION="com.scipia.mobile.PACKAGE_RESULT";
 
-    public static async Task<bool> IsAllowedAsync(MainActivity Screen)
+    public static async Task<bool> SetAllowedAsync(MainActivity Screen)
     {
 
         if(Screen.PackageManager!.CanRequestPackageInstalls())
