@@ -1,0 +1,91 @@
+<Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:Views="using:ScipIA.User.Desktop.Views" x:Class="ScipIA.User.Desktop.Views.MainWindow" Title="ScipIA" Icon="avares://ScipIA.User.Desktop/Assets/ScipIA.ico" Width="1440" Height="900" MinWidth="960" MinHeight="620" Background="{StaticResource SoftBlue}">
+  <Grid RowDefinitions="Auto,Auto,Auto,*">
+
+    <!-- Header -->
+    <Border Background="{StaticResource Ink}" Padding="20,10">
+      <Grid ColumnDefinitions="Auto,*,Auto">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+          <Image Source="avares://ScipIA.User.Desktop/Assets/ScipIA-logo.png" Width="46" Height="46" RenderOptions.BitmapInterpolationMode="HighQuality" />
+          <TextBlock VerticalAlignment="Center" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Ivory}"><Run Text="Scip" /><Run Text="IA" Foreground="#9DBBFA" /></TextBlock>
+        </StackPanel>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+          <Button x:Name="NetworkButton" Classes="Dark" Content="Hors ligne" />
+          <Button x:Name="PhoneButton" Classes="Dark" Content="Téléphone" />
+          <Button x:Name="SettingsButton" Classes="Dark" Content="Paramètres" />
+          <ComboBox x:Name="ModelBox" MinWidth="250" MinHeight="42" CornerRadius="8" Background="White" PlaceholderText="Aucun modèle installé" AutomationProperties.Name="Modèle" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- What ScipIA is doing -->
+    <Border x:Name="ActivityPanel" Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="20,9">
+      <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+        <Ellipse x:Name="ActivityLight" Width="16" Height="16" Margin="0,0,10,0" VerticalAlignment="Center" />
+        <TextBlock x:Name="ActivityName" Grid.Column="1" FontSize="17" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,16,0" />
+        <TextBlock x:Name="ActivityText" Grid.Column="2" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <TextBlock x:Name="ActivityTime" Grid.Column="3" VerticalAlignment="Center" Margin="16,0,0,0" FontFeatures="+tnum" />
+      </Grid>
+    </Border>
+
+    <!-- Network request -->
+    <Border x:Name="NetworkPanel" Grid.Row="2" IsVisible="False" Background="White" BorderBrush="{StaticResource Rose}" BorderThickness="0,0,0,3" Padding="20,16">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4" Margin="0,0,24,0">
+          <TextBlock x:Name="NetworkTitle" FontSize="20" FontWeight="Bold" />
+          <TextBlock x:Name="NetworkText" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <ComboBox x:Name="DurationBox" MinHeight="42" CornerRadius="8" AutomationProperties.Name="Durée">
+            <ComboBoxItem Tag="15">15 minutes</ComboBoxItem>
+            <ComboBoxItem Tag="30">30 minutes</ComboBoxItem>
+            <ComboBoxItem Tag="60">1 heure</ComboBoxItem>
+          </ComboBox>
+          <Button x:Name="OnlineButton" Classes="Online" Content="Autoriser l'accès" />
+          <Button x:Name="OfflineButton" Classes="Dark" Content="Couper maintenant" />
+          <Button x:Name="NetworkCloseButton" Classes="Plain" Content="Fermer" />
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Workshop -->
+    <Grid x:Name="WorkPanel" Grid.Row="3" ColumnDefinitions="240,3*,Auto,2*">
+      <DockPanel Margin="14,18" LastChildFill="True">
+        <StackPanel DockPanel.Dock="Top" Spacing="10">
+          <Button x:Name="ConversationButton" Classes="accent" Content="Nouvelle conversation" HorizontalAlignment="Stretch" />
+          <TextBlock Classes="Label" Text="Projets" Margin="10,10,0,0" />
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Spacing="6" Margin="10,16,10,0">
+          <TextBlock Classes="Label" Text="Droits de l'agent" />
+          <TextBlock x:Name="FolderText" Classes="Hint" />
+          <TextBlock Classes="Hint" Text="Commandes : celles du lot affiché" />
+          <TextBlock x:Name="NetworkRight" Classes="Hint" />
+        </StackPanel>
+        <ListBox x:Name="ProjectList" Background="Transparent" Margin="0,8,0,0" />
+      </DockPanel>
+      <Views:ConversationView x:Name="Conversation" Grid.Column="1" />
+      <GridSplitter Grid.Column="2" Width="4" Background="{StaticResource Line}" />
+      <Views:ProjectView x:Name="Project" Grid.Column="3" />
+    </Grid>
+
+    <Views:SettingsView x:Name="Settings" Grid.Row="3" IsVisible="False" />
+    <Views:PhoneView x:Name="Phone" Grid.Row="3" IsVisible="False" />
+
+    <!-- New version -->
+    <Border x:Name="UpdatePanel" Grid.RowSpan="4" Background="#A60D1326" IsVisible="False">
+      <Border Background="White" CornerRadius="12" Padding="28" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <StackPanel Spacing="16">
+          <TextBlock Classes="Title" Text="Une mise à jour est disponible" TextWrapping="Wrap" />
+          <ScrollViewer MaxHeight="260">
+            <TextBlock x:Name="UpdateText" TextWrapping="Wrap" />
+          </ScrollViewer>
+          <TextBlock x:Name="UpdateQuestion" TextWrapping="Wrap" FontWeight="SemiBold" />
+          <ProgressBar x:Name="UpdateBar" Height="10" Maximum="100" IsVisible="False" />
+          <StackPanel x:Name="UpdateButtons" Orientation="Horizontal" Spacing="10">
+            <Button x:Name="UpdateNowButton" Classes="accent" Content="Installer maintenant" />
+            <Button x:Name="UpdateLaterButton" Classes="Plain" Content="Au prochain lancement" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+    </Border>
+  </Grid>
+</Window>

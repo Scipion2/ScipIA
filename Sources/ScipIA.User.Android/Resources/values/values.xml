@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="ink">#0D1326</color>
+  <color name="paper">#FAFBFE</color>
+  <style name="ScipiaTheme" parent="@style/Theme.AppCompat.Light.NoActionBar">
+    <item name="android:windowBackground">@color/paper</item>
+    <item name="android:statusBarColor">@color/ink</item>
+  </style>
+</resources>

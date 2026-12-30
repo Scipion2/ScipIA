@@ -1,0 +1,1 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>WinExe</OutputType><AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch><AppHostRelativeDotNet>..\App\dotnet</AppHostRelativeDotNet><AssemblyName>ScipIA</AssemblyName><ApplicationIcon>ScipIA.ico</ApplicationIcon></PropertyGroup></Project>

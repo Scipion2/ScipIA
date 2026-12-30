@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="../ScipIA.User.Desktop/Assets/*.ttf" Link="Assets/%(Filename)%(Extension)" />
+    <AvaloniaResource Include="../ScipIA.User.Desktop/Assets/ScipIA-logo.png" Link="Assets/%(Filename)%(Extension)" />
+    <Compile Include="../ScipIA.User.Desktop/Views/StylePreview.cs" Link="StylePreview.cs" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <ProjectReference Include="../ScipIA.Link/ScipIA.Link.csproj" />
+  </ItemGroup>
+</Project>

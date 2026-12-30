@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Desktop.Views.ProjectView" Background="White">
+  <Grid RowDefinitions="Auto,*">
+    <StackPanel Margin="18,16,18,8" Spacing="2">
+      <TextBlock x:Name="ProjectName" FontSize="20" FontWeight="Bold" Text="Aucun projet ouvert" />
+      <ProgressBar x:Name="ProjectBar" Height="8" Margin="0,6" Minimum="0" Maximum="1" IsVisible="False" />
+      <WrapPanel ItemSpacing="8" LineSpacing="8" Margin="0,4">
+        <Button x:Name="LaunchButton" Classes="accent" Content="Lancer" IsVisible="False" />
+        <Button x:Name="ChangeButton" Classes="Plain" Content="Retoucher" IsVisible="False" />
+        <Button x:Name="UndoButton" Classes="Plain" Content="Annuler la retouche" IsVisible="False" />
+      </WrapPanel>
+      <TextBlock x:Name="ProjectStatus" Classes="Hint" Text="Choisis un projet dans la liste, ou crées-en un." />
+    </StackPanel>
+    <TabControl Grid.Row="1" Padding="0">
+      <TabItem Header="Fichiers" FontSize="17">
+        <Grid RowDefinitions="Auto,*">
+          <ListBox x:Name="FileList" MaxHeight="190" Background="{StaticResource PaleBlue}" />
+          <Border Grid.Row="1" Background="{StaticResource Ink}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto">
+              <SelectableTextBlock x:Name="FileText" Classes="Code" Foreground="{StaticResource Ivory}" Margin="18" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+      </TabItem>
+      <TabItem Header="En direct" FontSize="17">
+        <Border Background="{StaticResource Ink}">
+          <ScrollViewer x:Name="LiveScroller">
+            <SelectableTextBlock x:Name="LiveText" Classes="Code" Foreground="{StaticResource Ivory}" Margin="18" TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+      <TabItem Header="Journal" FontSize="17">
+        <Border Background="{StaticResource Ink}">
+          <ScrollViewer x:Name="LogScroller">
+            <SelectableTextBlock x:Name="LogText" Classes="Code" Foreground="{StaticResource Ivory}" Margin="18" TextWrapping="Wrap" />
+          </ScrollViewer>
+        </Border>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

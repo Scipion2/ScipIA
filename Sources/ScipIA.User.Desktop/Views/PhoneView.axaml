@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Desktop.Views.PhoneView" Background="{StaticResource Paper}">
+  <ScrollViewer>
+    <StackPanel MaxWidth="980" Margin="28" Spacing="22">
+      <TextBlock Classes="Title" Text="Téléphone" />
+
+      <StackPanel Spacing="10">
+        <TextBlock x:Name="LinkTitle" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="LinkText" Classes="Hint" />
+        <TextBlock x:Name="ProblemText" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="False" />
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button x:Name="TailscaleButton" Classes="accent" IsVisible="False" />
+          <Button x:Name="StartButton" Classes="accent" Content="Activer pour 6 heures" />
+          <Button x:Name="RenewButton" Classes="accent" Content="Repartir pour 6 heures" />
+          <Button x:Name="StopButton" Classes="Plain" Content="Couper maintenant" />
+        </StackPanel>
+      </StackPanel>
+
+      <StackPanel Spacing="10">
+        <TextBlock Text="Téléphones autorisés" FontSize="18" FontWeight="SemiBold" />
+        <StackPanel x:Name="DeviceList" Spacing="8" />
+        <Button x:Name="AddButton" Classes="Plain" Content="Ajouter un téléphone" HorizontalAlignment="Left" />
+      </StackPanel>
+
+      <Border x:Name="CodePanel" Classes="Card" IsVisible="False">
+        <Grid ColumnDefinitions="Auto,*">
+          <Border Background="White" Padding="16" VerticalAlignment="Top">
+            <Path x:Name="CodePicture" Width="260" Height="260" Fill="Black" Stretch="Uniform" />
+          </Border>
+          <StackPanel Grid.Column="1" Margin="24,8,0,0" Spacing="12">
+            <TextBlock Text="Scanne ce code avec ScipIA sur ton téléphone" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+            <TextBlock x:Name="CodeTime" Classes="Hint" />
+            <TextBlock Text="Si l'appareil photo ne marche pas, saisis ces deux lignes :" TextWrapping="Wrap" />
+            <SelectableTextBlock x:Name="CodeText" Classes="Code" FontSize="17" TextWrapping="Wrap" />
+            <Button x:Name="CodeCloseButton" Classes="Plain" Content="Annuler" HorizontalAlignment="Left" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

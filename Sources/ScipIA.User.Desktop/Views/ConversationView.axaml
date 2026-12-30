@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Desktop.Views.ConversationView" Background="{StaticResource Paper}">
+  <Grid RowDefinitions="*,Auto">
+    <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel x:Name="Messages" Margin="28,24" Spacing="16" />
+    </ScrollViewer>
+
+    <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="28,14,28,20">
+      <StackPanel Spacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="18">
+          <RadioButton x:Name="TalkMode" GroupName="Mode" Content="Discuter" IsChecked="True" />
+          <RadioButton x:Name="DesignMode" GroupName="Mode" Content="Concevoir" />
+          <RadioButton x:Name="BuildMode" GroupName="Mode" Content="Générer" />
+          <RadioButton x:Name="ChangeMode" GroupName="Mode" Content="Retoucher" />
+        </StackPanel>
+        <TextBlock x:Name="ModeText" Classes="Hint" />
+        <ComboBox x:Name="ChangeBox" MinHeight="42" CornerRadius="8" HorizontalAlignment="Stretch" PlaceholderText="Choisis un projet terminé" IsVisible="False" AutomationProperties.Name="Projet à retoucher" />
+        <Grid x:Name="ProjectFields" ColumnDefinitions="*,Auto,Auto" IsVisible="False">
+          <TextBox x:Name="NameBox" MinHeight="42" CornerRadius="8" PlaceholderText="Nom du projet" MaxLength="60" VerticalContentAlignment="Center" AutomationProperties.Name="Nom du projet" />
+          <ComboBox x:Name="LanguageBox" Grid.Column="1" Margin="10,0,0,0" MinHeight="42" MinWidth="90" CornerRadius="8" SelectedIndex="0" AutomationProperties.Name="Langage">
+            <ComboBoxItem>C#</ComboBoxItem>
+            <ComboBoxItem>C</ComboBoxItem>
+          </ComboBox>
+          <ComboBox x:Name="KindBox" Grid.Column="2" Margin="10,0,0,0" MinHeight="42" MinWidth="130" CornerRadius="8" SelectedIndex="0" AutomationProperties.Name="Type d'application">
+            <ComboBoxItem>Fenêtre</ComboBoxItem>
+            <ComboBoxItem>Console</ComboBoxItem>
+          </ComboBox>
+        </Grid>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox x:Name="InputBox" MinHeight="70" MaxHeight="220" CornerRadius="8" Padding="14,12" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Écris ta demande" AutomationProperties.Name="Ta demande" />
+          <Panel Grid.Column="1" Margin="10,0,0,0">
+            <Button x:Name="SendButton" Classes="accent" Content="Envoyer" MinWidth="110" VerticalAlignment="Stretch" />
+            <Button x:Name="StopButton" Classes="Plain" Content="Arrêter" MinWidth="110" VerticalAlignment="Stretch" IsVisible="False" />
+          </Panel>
+        </Grid>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

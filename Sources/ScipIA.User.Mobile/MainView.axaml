@@ -1,0 +1,225 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Mobile.MainView" Background="{StaticResource Paper}">
+  <Panel x:Name="Whole">
+
+    <!-- Locked -->
+    <StackPanel x:Name="LockPanel" VerticalAlignment="Center" Margin="28" Spacing="20">
+      <Image Source="avares://ScipIA.User.Mobile/Assets/ScipIA-logo.png" Width="120" Height="120" />
+      <TextBlock Classes="Title" Text="ScipIA est verrouillée" HorizontalAlignment="Center" />
+      <TextBlock x:Name="LockText" Classes="Hint" Text="Utilise ton empreinte ou le code du téléphone." TextAlignment="Center" />
+      <Button x:Name="UnlockButton" Classes="accent" Content="Déverrouiller" HorizontalAlignment="Stretch" />
+    </StackPanel>
+
+    <!-- Pairing -->
+    <ScrollViewer x:Name="PairPanel" IsVisible="False">
+      <StackPanel Margin="24" Spacing="18">
+        <Image Source="avares://ScipIA.User.Mobile/Assets/ScipIA-logo.png" Width="96" Height="96" HorizontalAlignment="Left" />
+        <TextBlock Classes="Title" Text="Relier ton PC" />
+        <TextBlock x:Name="NetworkText" TextWrapping="Wrap" />
+        <StackPanel x:Name="NetworkPanel" Spacing="12" IsVisible="False">
+          <Button x:Name="NetworkButton" Classes="accent" Content="Installer Tailscale (108 Mo)" HorizontalAlignment="Stretch" />
+          <ProgressBar x:Name="NetworkBar" Height="10" Maximum="100" IsVisible="False" />
+          <Button x:Name="StoreButton" Classes="Plain" Content="Passer par le Play Store" HorizontalAlignment="Stretch" />
+          <TextBlock x:Name="NetworkProblem" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="False" />
+        </StackPanel>
+        <Button x:Name="NetworkOpenButton" Classes="Plain" Content="Ouvrir Tailscale" HorizontalAlignment="Stretch" />
+        <TextBlock TextWrapping="Wrap" Text="2. Sur le PC, ouvre ScipIA, puis Téléphone et Ajouter un téléphone." />
+        <TextBlock TextWrapping="Wrap" Text="3. Scanne le QR code affiché." />
+        <Button x:Name="ScanButton" Classes="accent" Content="Scanner le QR code" HorizontalAlignment="Stretch" />
+        <Button x:Name="TypeButton" Classes="Plain" Content="Saisir le code à la main" HorizontalAlignment="Stretch" />
+        <StackPanel x:Name="TypePanel" Spacing="12" IsVisible="False">
+          <TextBox x:Name="AddressBox" MinHeight="48" CornerRadius="8" PlaceholderText="Adresse, comme 100.101.102.103" TextInputOptions.ContentType="Url" TextInputOptions.ShowSuggestions="False" VerticalContentAlignment="Center" />
+          <TextBox x:Name="SecretBox" MinHeight="48" CornerRadius="8" PlaceholderText="Code de 32 caractères" TextInputOptions.ShowSuggestions="False" TextInputOptions.AutoCapitalization="True" VerticalContentAlignment="Center" />
+          <Button x:Name="TypedButton" Classes="accent" Content="Relier" HorizontalAlignment="Stretch" />
+        </StackPanel>
+        <TextBlock x:Name="PairText" TextWrapping="Wrap" FontWeight="SemiBold" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- Main pages -->
+    <Grid x:Name="HomePanel" RowDefinitions="Auto,Auto,*,Auto" IsVisible="False">
+      <Border Background="{StaticResource Ink}" Padding="16,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Image Source="avares://ScipIA.User.Mobile/Assets/ScipIA-logo.png" Width="36" Height="36" />
+          <TextBlock Grid.Column="1" Margin="10,0" VerticalAlignment="Center" FontSize="21" FontWeight="Bold" Foreground="{StaticResource Ivory}"><Run Text="Scip" /><Run Text="IA" Foreground="#9DBBFA" /></TextBlock>
+          <TextBlock x:Name="ComputerText" Grid.Column="2" VerticalAlignment="Center" Foreground="#DFE7F8" FontSize="14" />
+        </Grid>
+      </Border>
+
+      <Border x:Name="StatePanel" Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="16,10">
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <Ellipse x:Name="StateLight" Width="18" Height="18" Margin="0,0,12,0" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock x:Name="StateName" FontSize="18" FontWeight="Bold" />
+            <TextBlock x:Name="StateTime" Classes="Hint" FontSize="14" />
+          </StackPanel>
+          <Button x:Name="StopButton" Grid.Column="2" Classes="Plain" Content="Arrêter" IsVisible="False" />
+        </Grid>
+      </Border>
+
+      <Panel Grid.Row="2">
+        <ScrollViewer x:Name="FollowPage">
+          <StackPanel Margin="16" Spacing="16">
+            <Border x:Name="QuestionCard" Classes="Card" IsVisible="False">
+              <StackPanel Spacing="12">
+                <TextBlock x:Name="QuestionTitle" FontSize="20" FontWeight="Bold" TextWrapping="Wrap" />
+                <TextBlock x:Name="QuestionText" TextWrapping="Wrap" />
+                <Border x:Name="QuestionFrame" Background="{StaticResource PaleBlue}" CornerRadius="6" Padding="12">
+                  <SelectableTextBlock x:Name="QuestionDetail" Classes="Code" TextWrapping="Wrap" />
+                </Border>
+                <StackPanel x:Name="ChoiceList" Spacing="14" IsVisible="False" />
+                <TextBox x:Name="WishBox" MinHeight="48" CornerRadius="8" PlaceholderText="Le style que tu imagines" TextWrapping="Wrap" VerticalContentAlignment="Center" IsVisible="False" />
+                <Button x:Name="AcceptButton" Classes="accent" HorizontalAlignment="Stretch" MinHeight="54" />
+                <Button x:Name="RefuseButton" Classes="Plain" HorizontalAlignment="Stretch" MinHeight="54" />
+              </StackPanel>
+            </Border>
+            <StackPanel Spacing="6">
+              <TextBlock x:Name="TaskText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock x:Name="DetailText" Classes="Hint" />
+            </StackPanel>
+            <StackPanel x:Name="CurrentProject" Spacing="6" IsVisible="False">
+              <TextBlock x:Name="CurrentText" TextWrapping="Wrap" />
+              <ProgressBar x:Name="CurrentBar" Height="10" />
+            </StackPanel>
+            <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="16">
+              <StackPanel Spacing="10">
+                <TextBlock x:Name="LinkText" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Button x:Name="RenewButton" Classes="Plain" Content="Repartir pour 6 heures" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Border>
+            <Border x:Name="BatteryCard" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8" Padding="16" IsVisible="False">
+              <StackPanel Spacing="10">
+                <TextBlock Text="Android peut couper les notifications quand l'écran est éteint." TextWrapping="Wrap" />
+                <Button x:Name="BatteryButton" Classes="Plain" Content="Autoriser l'activité en arrière-plan" HorizontalAlignment="Stretch" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <Grid x:Name="AskPage" RowDefinitions="*,Auto" IsVisible="False">
+          <ScrollViewer x:Name="MessageScroller" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="MessageList" Margin="16" Spacing="12" />
+          </ScrollViewer>
+          <Border Grid.Row="1" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="16,10">
+            <StackPanel Spacing="8">
+              <WrapPanel ItemSpacing="14">
+                <RadioButton x:Name="TalkMode" GroupName="Mode" Content="Discuter" IsChecked="True" />
+                <RadioButton x:Name="DesignMode" GroupName="Mode" Content="Concevoir" />
+                <RadioButton x:Name="BuildMode" GroupName="Mode" Content="Générer" />
+                <RadioButton x:Name="ChangeMode" GroupName="Mode" Content="Retoucher" />
+              </WrapPanel>
+              <ComboBox x:Name="ChangeBox" MinHeight="48" CornerRadius="8" HorizontalAlignment="Stretch" PlaceholderText="Choisis un projet terminé" IsVisible="False" />
+              <Grid x:Name="ProjectFields" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="False">
+                <TextBox x:Name="TitleBox" MinHeight="48" CornerRadius="8" PlaceholderText="Nom du projet" MaxLength="60" VerticalContentAlignment="Center" />
+                <ComboBox x:Name="LanguageBox" Grid.Column="1" Margin="8,0,0,0" MinHeight="48" MinWidth="84" CornerRadius="8" SelectedIndex="0">
+                  <ComboBoxItem>C#</ComboBoxItem>
+                  <ComboBoxItem>C</ComboBoxItem>
+                </ComboBox>
+                <ComboBox x:Name="KindBox" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,8,0,0" MinHeight="48" CornerRadius="8" SelectedIndex="0" HorizontalAlignment="Stretch">
+                  <ComboBoxItem>Application avec fenêtre</ComboBoxItem>
+                  <ComboBoxItem>Programme en console</ComboBoxItem>
+                </ComboBox>
+              </Grid>
+              <TextBox x:Name="RequestBox" MinHeight="64" MaxHeight="160" CornerRadius="8" Padding="12" AcceptsReturn="True" TextWrapping="Wrap" PlaceholderText="Écris ta demande" />
+              <Grid ColumnDefinitions="*,Auto">
+                <Button x:Name="SendButton" Classes="accent" Content="Envoyer" HorizontalAlignment="Stretch" />
+                <Button x:Name="ClearButton" Grid.Column="1" Classes="Plain" Content="Effacer" Margin="8,0,0,0" />
+              </Grid>
+            </StackPanel>
+          </Border>
+        </Grid>
+
+        <ScrollViewer x:Name="ProjectPage" IsVisible="False">
+          <StackPanel x:Name="ProjectList" Margin="16" Spacing="12" />
+        </ScrollViewer>
+
+        <Grid x:Name="CodePage" RowDefinitions="Auto,*" IsVisible="False" Background="{StaticResource Paper}">
+          <Grid ColumnDefinitions="Auto,*" Margin="16,10">
+            <Button x:Name="CodeBackButton" Classes="Plain" Content="Retour" />
+            <TextBlock x:Name="CodeTitle" Grid.Column="1" Margin="12,0" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="PrefixCharacterEllipsis" />
+          </Grid>
+          <Border Grid.Row="1" Background="{StaticResource Ink}">
+            <ScrollViewer HorizontalScrollBarVisibility="Auto">
+              <SelectableTextBlock x:Name="CodeText" Classes="Code" Foreground="{StaticResource Ivory}" Margin="16" />
+            </ScrollViewer>
+          </Border>
+        </Grid>
+
+        <ScrollViewer x:Name="MorePage" IsVisible="False">
+          <StackPanel Margin="16" Spacing="22">
+            <StackPanel Spacing="10">
+              <TextBlock Text="Modèle" FontSize="18" FontWeight="SemiBold" />
+              <StackPanel x:Name="ModelList" Spacing="8" />
+            </StackPanel>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Accès du PC à internet" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock x:Name="OnlineText" TextWrapping="Wrap" />
+              <Grid x:Name="OnlineChoices" ColumnDefinitions="*,*,*">
+                <Button x:Name="Online15" Classes="Plain" Content="15 min" HorizontalAlignment="Stretch" />
+                <Button x:Name="Online30" Grid.Column="1" Classes="Plain" Content="30 min" HorizontalAlignment="Stretch" Margin="8,0" />
+                <Button x:Name="Online60" Grid.Column="2" Classes="Plain" Content="1 heure" HorizontalAlignment="Stretch" />
+              </Grid>
+              <Button x:Name="OfflineButton" Classes="Dark" Content="Couper internet" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Projets" FontSize="18" FontWeight="SemiBold" />
+              <ToggleSwitch x:Name="BlockSwitch" OnContent="Découpés en blocs" OffContent="En un seul bloc" />
+              <TextBlock Text="Fichiers par bloc, au plus" />
+              <NumericUpDown x:Name="FilesBox" Minimum="1" Maximum="10" Increment="1" FormatString="0" MinHeight="48" />
+              <TextBlock Text="Corrections par bloc, au plus" />
+              <NumericUpDown x:Name="CorrectionsBox" Minimum="1" Maximum="50" Increment="1" FormatString="0" MinHeight="48" />
+              <Button x:Name="SaveButton" Classes="accent" Content="Enregistrer ces réglages" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Installation du PC" FontSize="18" FontWeight="SemiBold" />
+              <TextBlock x:Name="InstallText" TextWrapping="Wrap" />
+              <StackPanel x:Name="PartList" Spacing="8" />
+              <Button x:Name="PartsButton" Classes="Plain" Content="Vérifier l'installation" HorizontalAlignment="Stretch" />
+              <Button x:Name="SpeedButton" Classes="Plain" Content="Mesurer la vitesse du modèle" HorizontalAlignment="Stretch" />
+              <Button x:Name="CompareButton" Classes="Plain" Content="Chercher le réglage le plus rapide" HorizontalAlignment="Stretch" />
+              <TextBlock x:Name="SpeedText" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Spacing="10">
+              <TextBlock Text="Ce téléphone" FontSize="18" FontWeight="SemiBold" />
+              <Button x:Name="PauseButton" Classes="Plain" Content="Fermer la liaison sur ce téléphone" HorizontalAlignment="Stretch" />
+              <Button x:Name="ForgetButton" Classes="Plain" Content="Oublier ce PC" HorizontalAlignment="Stretch" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Confirmation and answers of the computer -->
+        <Border x:Name="NoticePanel" VerticalAlignment="Top" Margin="12" Background="{StaticResource Ink}" CornerRadius="8" Padding="16,12" IsVisible="False">
+          <StackPanel Spacing="10">
+            <TextBlock x:Name="NoticeText" Foreground="{StaticResource Ivory}" TextWrapping="Wrap" />
+            <Grid x:Name="ConfirmButtons" ColumnDefinitions="*,*" IsVisible="False">
+              <Button x:Name="ConfirmButton" Classes="Online" Content="Confirmer" HorizontalAlignment="Stretch" Margin="0,0,4,0" />
+              <Button x:Name="CancelButton" Grid.Column="1" Classes="Dark" Content="Annuler" HorizontalAlignment="Stretch" Margin="4,0,0,0" />
+            </Grid>
+          </StackPanel>
+        </Border>
+      </Panel>
+
+      <Border Grid.Row="3" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+        <Grid ColumnDefinitions="*,*,*,*">
+          <RadioButton x:Name="FollowTab" Classes="Tab" GroupName="Tab" Content="Suivi" IsChecked="True" />
+          <RadioButton x:Name="AskTab" Grid.Column="1" Classes="Tab" GroupName="Tab" Content="Demande" />
+          <RadioButton x:Name="ProjectTab" Grid.Column="2" Classes="Tab" GroupName="Tab" Content="Projets" />
+          <RadioButton x:Name="MoreTab" Grid.Column="3" Classes="Tab" GroupName="Tab" Content="Réglages" />
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- New version -->
+    <Border x:Name="UpdatePanel" Background="#A60D1326" IsVisible="False">
+      <Border Background="White" CornerRadius="12" Padding="22" Margin="20" VerticalAlignment="Center">
+        <StackPanel Spacing="14">
+          <TextBlock Classes="Title" Text="Une mise à jour est disponible" TextWrapping="Wrap" />
+          <TextBlock x:Name="UpdateText" TextWrapping="Wrap" />
+          <TextBlock x:Name="UpdateProblem" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="False" />
+          <ProgressBar x:Name="UpdateBar" Height="10" Maximum="100" IsVisible="False" />
+          <Button x:Name="UpdateNowButton" Classes="accent" Content="Installer maintenant" HorizontalAlignment="Stretch" />
+          <Button x:Name="UpdateLaterButton" Classes="Plain" Content="Au prochain lancement" HorizontalAlignment="Stretch" />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</UserControl>

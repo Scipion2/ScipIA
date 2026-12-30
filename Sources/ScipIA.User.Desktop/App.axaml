@@ -1,0 +1,93 @@
+<Application xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Desktop.App" RequestedThemeVariant="Light">
+  <Application.Resources>
+    <FontFamily x:Key="TextFont">avares://ScipIA.User.Desktop/Assets#Familjen Grotesk</FontFamily>
+    <FontFamily x:Key="CodeFont">avares://ScipIA.User.Desktop/Assets#JetBrains Mono</FontFamily>
+    <SolidColorBrush x:Key="Ink" Color="#0D1326" />
+    <SolidColorBrush x:Key="Ivory" Color="#F3E9D6" />
+    <SolidColorBrush x:Key="Blue" Color="#3A66C0" />
+    <SolidColorBrush x:Key="SoftBlue" Color="#DFE7F8" />
+    <SolidColorBrush x:Key="PaleBlue" Color="#EAF0FC" />
+    <SolidColorBrush x:Key="Rose" Color="#BE666F" />
+    <SolidColorBrush x:Key="SoftRose" Color="#DE8D95" />
+    <SolidColorBrush x:Key="Paper" Color="#FAFBFE" />
+    <SolidColorBrush x:Key="StateReady" Color="#5F6D91" />
+    <SolidColorBrush x:Key="StateWorking" Color="#2F6FE0" />
+    <SolidColorBrush x:Key="StateWaiting" Color="#F08A00" />
+    <SolidColorBrush x:Key="StateCompleted" Color="#1E8E4E" />
+    <SolidColorBrush x:Key="StateFailed" Color="#D13438" />
+    <SolidColorBrush x:Key="PanelWaiting" Color="#FFE3BC" />
+    <SolidColorBrush x:Key="PanelFailed" Color="#FAD4D5" />
+    <SolidColorBrush x:Key="Line" Color="#CDD8EE" />
+    <SolidColorBrush x:Key="Muted" Color="#444F6B" />
+    <SolidColorBrush x:Key="Outline" Color="#5F6D91" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5F6D91" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5F6D91" />
+    <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5F6D91" />
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Light" Accent="#3A66C0" RegionColor="#FAFBFE" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <Style Selector="Window">
+      <Setter Property="FontFamily" Value="{StaticResource TextFont}" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="Button, ToggleButton, RadioButton.Mode">
+      <Setter Property="MinHeight" Value="42" />
+      <Setter Property="Padding" Value="16,8" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.Plain /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.Dark /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource Ink}" />
+      <Setter Property="Foreground" Value="#F1F5F6" />
+      <Setter Property="BorderBrush" Value="{StaticResource Outline}" />
+      <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Button.Online /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{StaticResource SoftRose}" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="ComboBox:disabled /template/ Border#Background">
+      <Setter Property="Background" Value="#BFCBE6" />
+    </Style>
+    <Style Selector="ComboBox:disabled /template/ ContentControl#ContentPresenter">
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+    </Style>
+    <Style Selector="TextBlock.Title">
+      <Setter Property="FontSize" Value="26" />
+      <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.Label">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+    </Style>
+    <Style Selector="TextBlock.Hint">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="Foreground" Value="{StaticResource Muted}" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="SelectableTextBlock.Code">
+      <Setter Property="FontFamily" Value="{StaticResource CodeFont}" />
+      <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Border.Card">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="BorderBrush" Value="{StaticResource Rose}" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+  </Application.Styles>
+</Application>

@@ -1,0 +1,70 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:Class="ScipIA.User.Desktop.Views.SettingsView" Background="{StaticResource Paper}">
+  <ScrollViewer>
+    <StackPanel MaxWidth="980" Margin="28" Spacing="22">
+      <TextBlock Classes="Title" Text="Paramètres" />
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2" Margin="0,0,24,0">
+          <TextBlock Text="Découper les projets en blocs" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Classes="Hint" Text="Recommandé : chaque demande reste courte pour le modèle." />
+        </StackPanel>
+        <ToggleSwitch x:Name="BlockSwitch" Grid.Column="1" OnContent="Oui" OffContent="Non" AutomationProperties.Name="Découper les projets en blocs" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2" Margin="0,0,24,0">
+          <TextBlock Text="Fichiers par bloc, au plus" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Classes="Hint" Text="Moins de fichiers : des lots plus légers, mais plus nombreux." />
+        </StackPanel>
+        <NumericUpDown x:Name="FilesBox" Grid.Column="1" Width="150" Minimum="1" Maximum="10" Increment="1" FormatString="0" AutomationProperties.Name="Fichiers par bloc" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2" Margin="0,0,24,0">
+          <TextBlock Text="Corrections par bloc, au plus" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Classes="Hint" Text="Au-delà, le projet s'arrête avec un bilan. Tu peux ensuite le reprendre." />
+        </StackPanel>
+        <NumericUpDown x:Name="CorrectionsBox" Grid.Column="1" Width="150" Minimum="1" Maximum="50" Increment="1" FormatString="0" AutomationProperties.Name="Corrections par bloc" />
+      </Grid>
+
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="2" Margin="0,0,24,0">
+          <TextBlock Text="Vérifier les mises à jour au lancement" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock Classes="Hint" TextWrapping="Wrap" Text="ScipIA lit le numéro de la dernière version sur GitHub. Rien n'est envoyé, et le modèle reste hors ligne." />
+          <TextBlock x:Name="UpdateState" TextWrapping="Wrap" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="14">
+          <Button x:Name="UpdateButton" Classes="Plain" Content="Vérifier maintenant" />
+          <ToggleSwitch x:Name="UpdateSwitch" OnContent="Oui" OffContent="Non" AutomationProperties.Name="Vérifier les mises à jour au lancement" />
+        </StackPanel>
+      </Grid>
+
+      <StackPanel Spacing="12">
+        <TextBlock Text="Installation" FontSize="18" FontWeight="SemiBold" />
+        <StackPanel x:Name="DiagnosticList" Spacing="6" />
+        <StackPanel Spacing="2" Margin="0,10,0,0">
+          <TextBlock Text="Modèles pour ce PC" FontSize="18" FontWeight="SemiBold" />
+          <TextBlock x:Name="ModelHint" Classes="Hint" TextWrapping="Wrap" Text="Choisis selon la carte graphique et la mémoire. La vitesse est une estimation : mesure-la après l'installation." />
+        </StackPanel>
+        <StackPanel x:Name="ModelList" Spacing="6" />
+        <Border x:Name="InstallPanel" Classes="Card" IsVisible="False">
+          <StackPanel Spacing="12">
+            <TextBlock x:Name="InstallTitle" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock x:Name="InstallText" TextWrapping="Wrap" />
+            <ProgressBar x:Name="InstallBar" Height="10" Minimum="0" Maximum="100" IsVisible="False" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button x:Name="InstallButton" Classes="accent" Content="Autoriser et télécharger" />
+              <Button x:Name="InstallCloseButton" Classes="Plain" Content="Annuler" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="10">
+          <Button x:Name="CheckButton" Classes="Plain" Content="Vérifier à nouveau" />
+          <Button x:Name="SpeedButton" Classes="accent" Content="Mesurer la vitesse du modèle" />
+          <Button x:Name="CompareButton" Classes="Plain" Content="Chercher le réglage le plus rapide" />
+        </StackPanel>
+        <TextBlock x:Name="SpeedText" TextWrapping="Wrap" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

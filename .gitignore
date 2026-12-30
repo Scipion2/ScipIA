@@ -1,0 +1,19 @@
+bin/
+obj/
+# Secrets of the author: whoever has them can publish a version of ScipIA
+Cles/
+Telephone/signature.*
+*.keystore
+*.pem
+# Built or downloaded
+App/*
+!App/depot.txt
+!App/.gitkeep
+Launcher/ScipIA.*
+Telephone/*.apk
+Installation/*.exe
+Modeles/*
+Outils/*
+Projets/*
+Journaux/*
+!*/.gitkeep

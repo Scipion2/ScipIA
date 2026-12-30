@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><AppHostDotNetSearch>AppRelative;EnvironmentVariable;Global</AppHostDotNetSearch><AppHostRelativeDotNet>..\dotnet</AppHostRelativeDotNet>
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <ApplicationIcon>Assets/ScipIA.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets/**" />
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
+    <ProjectReference Include="../ScipIA.Api/ScipIA.Api.csproj" />
+    <ProjectReference Include="../ScipIA.Link/ScipIA.Link.csproj" />
+  </ItemGroup>
+</Project>
