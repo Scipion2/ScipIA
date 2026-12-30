@@ -264,7 +264,10 @@ public class PhoneSystem : IPhoneSystem
         if(OperatingSystem.IsAndroidVersionAtLeast(30))
         {
 
-            BiometricPrompt Prompt=new BiometricPrompt.Builder(Screen).SetTitle("Ouvrir ScipIA").SetAllowedAuthenticators((int)(BiometricManagerAuthenticators.BiometricStrong|BiometricManagerAuthenticators.DeviceCredential)).Build();
+            BiometricPrompt Prompt=new BiometricPrompt.Builder(Screen)
+                .SetTitle("Ouvrir ScipIA")
+                .SetAllowedAuthenticators((int)(BiometricManagerAuthenticators.BiometricStrong|BiometricManagerAuthenticators.DeviceCredential))
+                .Build();
             Prompt.Authenticate(new CancellationSignal(),Screen.MainExecutor!,new UnlockCallback(Answer));
 
             return Answer.Task;

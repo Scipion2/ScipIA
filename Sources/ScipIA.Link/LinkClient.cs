@@ -161,7 +161,8 @@ public class LinkClient
         using CancellationTokenSource Limit=CancellationTokenSource.CreateLinkedTokenSource(Cancellation);
         Limit.CancelAfter(OPENING_LIMIT);
         await Client.ConnectAsync(Computer.Address,Computer.Port,Limit.Token);
-        using SecureChannel Line=await SecureChannel.GetClientChannelAsync(Client.GetStream(),Computer.DeviceId,Convert.FromBase64String(Computer.Key),new LinkHello { DeviceName=DeviceName },Limit.Token);
+        using SecureChannel Line=await SecureChannel.GetClientChannelAsync(Client.GetStream(),Computer.DeviceId,
+            Convert.FromBase64String(Computer.Key),new LinkHello { DeviceName=DeviceName },Limit.Token);
 
         for(bool IsFirst=true;;IsFirst=false)
         {

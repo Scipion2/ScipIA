@@ -46,7 +46,8 @@ public partial class MainView
         try
         {
 
-            await Task.Run(()=>PhoneUpdate.SetSavedAsync(Position=>Client.GetReplyAsync(LinkCommand.UPDATE,("position",Position.ToString())),Phone.UpdatePath,Percent=>Dispatcher.UIThread.Post(()=>UpdateBar.Value=Percent)));
+            await Task.Run(()=>PhoneUpdate.SetSavedAsync(Position=>Client.GetReplyAsync(LinkCommand.UPDATE,("position",Position.ToString())),
+                Phone.UpdatePath,Percent=>Dispatcher.UIThread.Post(()=>UpdateBar.Value=Percent)));
             await Phone.SetUpdateInstalledAsync();
 
         }

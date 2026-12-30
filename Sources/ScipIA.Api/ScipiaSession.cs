@@ -138,7 +138,11 @@ public partial class ScipiaSession : IAsyncDisposable
 
             ModelOffer? Known=ModelAdvisor.GetOffer(Catalog.Profiles[Index].Id);
 
-            if(Known is not null&&Catalog.GetModelFile(Catalog.Profiles[Index]) is not null&&ModelAdvisor.IsFitting(Known,Computer)&&ModelAdvisor.GetSpeed(Known,Computer)>=ModelAdvisor.COMFORT_SPEED&&Catalog.Profiles[Index].Power>(Best?.Power??0))
+            if(Known is not null
+                    &&Catalog.GetModelFile(Catalog.Profiles[Index]) is not null
+                    &&ModelAdvisor.IsFitting(Known,Computer)
+                    &&ModelAdvisor.GetSpeed(Known,Computer)>=ModelAdvisor.COMFORT_SPEED
+                    &&Catalog.Profiles[Index].Power>(Best?.Power??0))
                 Best=Catalog.Profiles[Index];
 
         }

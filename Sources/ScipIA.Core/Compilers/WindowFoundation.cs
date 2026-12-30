@@ -14,7 +14,18 @@ public static class WindowFoundation
     public const string ENTRY_FILE="MainWindow.cs";
 
     // What the model may use from the foundation, signatures only
-    public const string CONTRACT="// Socle/AppStyle.cs, written by ScipIA, already available in the same namespace\npublic static class AppStyle\npublic static IBrush Background,Surface,Text,MutedText,Accent,AccentText\npublic static CornerRadius Rounding\npublic const double SPACING=12, PADDING=16, TITLE_SIZE=26, SUBTITLE_SIZE=18, TEXT_SIZE=15\npublic static TextBlock GetTitle(string Content)\npublic static TextBlock GetSubtitle(string Content)\npublic static TextBlock GetText(string Content)\npublic static TextBlock GetMutedText(string Content)\npublic static Button GetButton(string Content,bool IsPrimary=false)\npublic static Border GetCard(Control Content)\n";
+    public const string CONTRACT=
+        "// Socle/AppStyle.cs, written by ScipIA, already available in the same namespace\n"
+        +"public static class AppStyle\n"
+        +"public static IBrush Background,Surface,Text,MutedText,Accent,AccentText\n"
+        +"public static CornerRadius Rounding\n"
+        +"public const double SPACING=12, PADDING=16, TITLE_SIZE=26, SUBTITLE_SIZE=18, TEXT_SIZE=15\n"
+        +"public static TextBlock GetTitle(string Content)\n"
+        +"public static TextBlock GetSubtitle(string Content)\n"
+        +"public static TextBlock GetText(string Content)\n"
+        +"public static TextBlock GetMutedText(string Content)\n"
+        +"public static Button GetButton(string Content,bool IsPrimary=false)\n"
+        +"public static Border GetCard(Control Content)\n";
 
     public static string? GetLibraryFolder(AppPaths Paths)
     {

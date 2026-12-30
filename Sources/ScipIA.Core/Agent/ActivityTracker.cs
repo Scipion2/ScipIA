@@ -105,7 +105,18 @@ public class ActivityTracker
             TimeSpan Silence=DateTime.UtcNow-LastSign;
             TimeSpan Alert=Stage==EngineStage.Loading?LOADING_ALERT:SILENCE_ALERT;
 
-            return new ActivitySnapshot { State=State,Task=Task,Detail=Detail,ChangeCount=ChangeCount,Elapsed=DateTime.UtcNow-Start,Silence=Silence,IsSilent=State==ActivityState.Working&&Silence>Alert };
+            return new ActivitySnapshot
+            {
+
+                State=State,
+                Task=Task,
+                Detail=Detail,
+                ChangeCount=ChangeCount,
+                Elapsed=DateTime.UtcNow-Start,
+                Silence=Silence,
+                IsSilent=State==ActivityState.Working&&Silence>Alert
+
+            };
 
         }
 
@@ -160,7 +171,17 @@ public class ActivityTracker
     public static string GetStateName(ActivityState State)
     {
 
-        return State switch { ActivityState.Working=>"Au travail",ActivityState.Waiting=>"T'attend",ActivityState.Completed=>"Terminé",ActivityState.Stopped=>"Arrêté",ActivityState.Failed=>"Bloqué",_=>"Prêt" };
+        return State switch
+        {
+
+            ActivityState.Working=>"Au travail",
+            ActivityState.Waiting=>"T'attend",
+            ActivityState.Completed=>"Terminé",
+            ActivityState.Stopped=>"Arrêté",
+            ActivityState.Failed=>"Bloqué",
+            _=>"Prêt"
+
+        };
 
     }
     // Returns the French name of a state.

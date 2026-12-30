@@ -13,6 +13,8 @@ public partial class ScipiaSession
 
     // Replaced by the tests, which publish their own versions
     public Updater Updates { get; set; }
+
+    // Size of each piece sent to the phone, in bytes
     private const int PHONE_PART_SIZE=393216;
 
     public static Version CurrentVersion=>typeof(ScipiaSession).Assembly.GetName().Version!;

@@ -110,7 +110,8 @@ public class LinkState
     public string GetSignature()
     {
 
-        return Signal+"|"+StateName+"|"+Task+"|"+ChangeCount+"|"+IsBusy+"|"+Question?.Id+"|"+ModelId+"|"+(OnlineSeconds>0)+"|"+IsBlockModeEnabled+MaxFilesPerBlock+"/"+MaxCorrections+"|"+Projects.Count+"|"+SpeedText+"|"+PhoneVersion;
+        return Signal+"|"+StateName+"|"+Task+"|"+ChangeCount+"|"+IsBusy+"|"+Question?.Id+"|"+ModelId+"|"+(OnlineSeconds>0)+"|"+IsBlockModeEnabled
+            +MaxFilesPerBlock+"/"+MaxCorrections+"|"+Projects.Count+"|"+SpeedText+"|"+PhoneVersion;
 
     }
     // Sums up what deserves to wake a phone in a pocket.

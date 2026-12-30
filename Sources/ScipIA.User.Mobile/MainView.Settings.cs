@@ -59,7 +59,14 @@ public partial class MainView
         {
 
             LinkModel Model=State.Models[Index];
-            Button Choose=new Button { Content=Model.Name+(Model.Id==State.ModelId?" (utilisé)":Model.IsInstalled?"":" (absent)"),IsEnabled=Model.IsInstalled,HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };
+            Button Choose=new Button
+            {
+
+                Content=Model.Name+(Model.Id==State.ModelId?" (utilisé)":Model.IsInstalled?"":" (absent)"),
+                IsEnabled=Model.IsInstalled,
+                HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch
+
+            };
             Choose.Classes.Add(Model.Id==State.ModelId?"accent":"Plain");
             Choose.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.MODEL,("id",Model.Id));
             ModelList.Children.Add(Choose);
@@ -96,7 +103,8 @@ public partial class MainView
 
                 Button Install=new Button { Content="Installer ("+Part.SizeText+")",HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };
                 Install.Classes.Add("Plain");
-                Install.Click+=(Sender,Event)=>SetConfirmed("Télécharger "+Part.Name+" ("+Part.SizeText+") sur le PC ? Internet s'y ouvre pour 1 heure au plus.",()=>SetSentAsync(LinkCommand.INSTALL,("id",Part.InstallId)));
+                string Question="Télécharger "+Part.Name+" ("+Part.SizeText+") sur le PC ? Internet s'y ouvre pour 1 heure au plus.";
+                Install.Click+=(Sender,Event)=>SetConfirmed(Question,()=>SetSentAsync(LinkCommand.INSTALL,("id",Part.InstallId)));
                 Row.Children.Add(Install);
 
             }

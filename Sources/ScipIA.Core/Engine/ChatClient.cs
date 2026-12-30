@@ -181,7 +181,17 @@ public class ChatClient : IDisposable
         for(int Index=0;Index<Request.Messages.Count;Index++)
             Messages.Add(new JsonObject { ["role"]=Request.Messages[Index].Role,["content"]=Request.Messages[Index].Content });
 
-        JsonObject Body=new JsonObject { ["messages"]=Messages,["stream"]=true,["temperature"]=Request.Temperature,["max_tokens"]=Request.MaxTokens,["timings_per_token"]=true,["return_progress"]=true };
+        JsonObject Body=new JsonObject
+        {
+
+            ["messages"]=Messages,
+            ["stream"]=true,
+            ["temperature"]=Request.Temperature,
+            ["max_tokens"]=Request.MaxTokens,
+            ["timings_per_token"]=true,
+            ["return_progress"]=true
+
+        };
 
         if(Request.Schema is not null)
             Body["response_format"]=new JsonObject { ["type"]="json_schema",["json_schema"]=new JsonObject { ["name"]="answer",["strict"]=true,["schema"]=JsonNode.Parse(Request.Schema) } };

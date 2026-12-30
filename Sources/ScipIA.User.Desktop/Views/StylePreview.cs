@@ -27,7 +27,17 @@ public static class StylePreview
         StackPanel Texts=new StackPanel { Spacing=4 };
         Texts.Children.Add(new TextBlock { Text=Choice.Name,FontSize=18,FontWeight=FontWeight.Bold,Foreground=GetBrush(Choice.Text),TextWrapping=TextWrapping.Wrap });
         Texts.Children.Add(new TextBlock { Text=Choice.Description,Foreground=GetBrush(Choice.MutedText),TextWrapping=TextWrapping.Wrap });
-        Texts.Children.Add(new Border { Background=GetBrush(Choice.Accent),CornerRadius=Rounding,Padding=new Thickness(14,7),Margin=new Thickness(0,8,0,0),HorizontalAlignment=HorizontalAlignment.Left,Child=new TextBlock { Text="Bouton principal",Foreground=GetBrush(Choice.AccentText),FontWeight=FontWeight.SemiBold } });
+        Texts.Children.Add(new Border
+        {
+
+            Background=GetBrush(Choice.Accent),
+            CornerRadius=Rounding,
+            Padding=new Thickness(14,7),
+            Margin=new Thickness(0,8,0,0),
+            HorizontalAlignment=HorizontalAlignment.Left,
+            Child=new TextBlock { Text="Bouton principal",Foreground=GetBrush(Choice.AccentText),FontWeight=FontWeight.SemiBold }
+
+        });
         Border Card=new Border { Background=GetBrush(Choice.Surface),CornerRadius=Rounding,Padding=new Thickness(14),Child=Texts };
 
         return new Border { Background=GetBrush(Choice.Background),Padding=new Thickness(14),Child=Card };

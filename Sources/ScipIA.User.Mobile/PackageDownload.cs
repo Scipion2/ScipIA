@@ -14,7 +14,8 @@ public record PackageDownload(string Address,long Size,string Hash)
     private const int BUFFER_SIZE=131072;
 
     // Hash published by Tailscale next to the file
-    public static readonly PackageDownload TAILSCALE=new PackageDownload("https://pkgs.tailscale.com/stable/tailscale-android-universal-1.106.7.apk",107919953,"de7e58c3c3fbda418580a9048a5d4e12edebf57990ac2c2aa44ddc78f3109463");
+    public static readonly PackageDownload TAILSCALE=new PackageDownload("https://pkgs.tailscale.com/stable/tailscale-android-universal-1.106.7.apk",
+        107919953,"de7e58c3c3fbda418580a9048a5d4e12edebf57990ac2c2aa44ddc78f3109463");
 
     public async Task SetSavedAsync(HttpClient Client,string TargetPath,Action<int> Progress,CancellationToken Cancellation)
     {

@@ -43,7 +43,14 @@ public class Downloader : IDisposable
 
         string Host=Address.Host;
 
-        return Address.Scheme=="https"&&(Host=="huggingface.co"||Host.EndsWith(".hf.co",StringComparison.Ordinal)||Host.EndsWith(".huggingface.co",StringComparison.Ordinal)||Host=="builds.dotnet.microsoft.com"||Host=="github.com"||Host=="api.github.com"||Host.EndsWith(".githubusercontent.com",StringComparison.Ordinal));
+        return Address.Scheme=="https"
+            &&(Host=="huggingface.co"
+                ||Host.EndsWith(".hf.co",StringComparison.Ordinal)
+                ||Host.EndsWith(".huggingface.co",StringComparison.Ordinal)
+                ||Host=="builds.dotnet.microsoft.com"
+                ||Host=="github.com"
+                ||Host=="api.github.com"
+                ||Host.EndsWith(".githubusercontent.com",StringComparison.Ordinal));
 
     }
     // Accepts only Hugging Face, GitHub and Microsoft for .NET, over an encrypted connection.

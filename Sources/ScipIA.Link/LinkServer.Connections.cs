@@ -186,7 +186,16 @@ public partial class LinkServer
 
             Pairing=null;
             string Name=Hello.DeviceName.Trim();
-            Device=new PairedDevice { Id=Convert.ToHexString(RandomNumberGenerator.GetBytes(16)),Key=Convert.ToBase64String(RandomNumberGenerator.GetBytes(SecureChannel.KEY_SIZE)),Name=Name==""?"Téléphone":Name.Length>60?Name.Substring(0,60):Name,Added=DateTime.UtcNow,LastSeen=DateTime.UtcNow };
+            Device=new PairedDevice
+            {
+
+                Id=Convert.ToHexString(RandomNumberGenerator.GetBytes(16)),
+                Key=Convert.ToBase64String(RandomNumberGenerator.GetBytes(SecureChannel.KEY_SIZE)),
+                Name=Name==""?"Téléphone":Name.Length>60?Name.Substring(0,60):Name,
+                Added=DateTime.UtcNow,
+                LastSeen=DateTime.UtcNow
+
+            };
             Devices.Add(Device);
 
             try

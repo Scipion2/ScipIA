@@ -50,7 +50,9 @@ public partial class ConversationView
 
         ModelProfile? Stronger=Session!.GetProjectModel();
 
-        if(Stronger is not null&&await IsAcceptedAsync("Changer de modèle ?","Pour du code, "+Stronger.DisplayName+" est le modèle conseillé.","","Utiliser "+Stronger.DisplayName,"Garder "+Session.Model!.DisplayName,Cancellation))
+        if(Stronger is not null
+                &&await IsAcceptedAsync("Changer de modèle ?","Pour du code, "+Stronger.DisplayName+" est le modèle conseillé.","",
+                    "Utiliser "+Stronger.DisplayName,"Garder "+Session.Model!.DisplayName,Cancellation))
         {
 
             await Session.SetModelAsync(Stronger.Id,Cancellation);
@@ -72,7 +74,9 @@ public partial class ConversationView
             return;
 
         bool IsAccepted=false;
-        await SetWorkDoneAsync(async Cancellation=>IsAccepted=await IsAcceptedAsync("Lancer "+State.Name+" ?","Relis d'abord son code. Ce programme aura les mêmes droits que toi sur le PC, pas seulement dans le dossier de ScipIA.",ProgramPath,"Lancer","Annuler",Cancellation));
+        await SetWorkDoneAsync(async Cancellation=>IsAccepted=await IsAcceptedAsync("Lancer "+State.Name+" ?",
+            "Relis d'abord son code. Ce programme aura les mêmes droits que toi sur le PC, pas seulement dans le dossier de ScipIA.",ProgramPath,
+            "Lancer","Annuler",Cancellation));
 
         if(IsAccepted)
             await SetRunWatchedAsync(State);
@@ -117,7 +121,9 @@ public partial class ConversationView
         await SetWorkDoneAsync(async Cancellation=>
         {
 
-            if(await IsAcceptedAsync("Corriger "+State.Name+" ?","Le modèle relira le fichier en cause, puis ScipIA compilera à nouveau. La version actuelle est sauvegardée.",Report.Length>600?Report.Substring(0,600)+"...":Report,"Corriger","Laisser ainsi",Cancellation))
+            if(await IsAcceptedAsync("Corriger "+State.Name+" ?",
+                    "Le modèle relira le fichier en cause, puis ScipIA compilera à nouveau. La version actuelle est sauvegardée.",
+                    Report.Length>600?Report.Substring(0,600)+"...":Report,"Corriger","Laisser ainsi",Cancellation))
                 await SetAgentWorkedAsync(State,()=>Session!.SetProjectRepairedAsync(State,Report,this,GetProgressSender(State),Cancellation),Cancellation);
 
         });

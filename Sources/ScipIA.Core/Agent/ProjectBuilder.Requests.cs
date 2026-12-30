@@ -78,7 +78,9 @@ public partial class ProjectBuilder
             if(Code is not null)
                 return Code;
 
-            Chat.Messages[1]=new ChatMessage("user",Request+"\nYour previous answer was "+(Answer.IsTruncated?"too long and got cut. Write a shorter file.":"not a single code block. Return exactly one code block."));
+            Chat.Messages[1]=new ChatMessage("user",
+                Request+"\nYour previous answer was "
+                    +(Answer.IsTruncated?"too long and got cut. Write a shorter file.":"not a single code block. Return exactly one code block."));
 
         }
 

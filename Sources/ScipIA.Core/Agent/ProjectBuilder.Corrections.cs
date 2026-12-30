@@ -109,7 +109,8 @@ public partial class ProjectBuilder
             Current.LastSignature=Signature;
 
             // Four identical failures, or the end of the corrections: a better model may see the mistake
-            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)&&await SetStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
+            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)
+                    &&await SetStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
             {
 
                 Current.CorrectionCount=0;
@@ -146,7 +147,9 @@ public partial class ProjectBuilder
 
             // The same failure twice in a row means the current idea does not work
             bool IsStuck=Current.RepeatCount>=2;
-            string Context=GetContracts(State,Block,Workspace)+"\n"+Prompts.GetFixRequest(Target,IsStuck?null:Workspace.GetText(Target),Result.Errors,Result.Output)+"\nPurpose of the file: "+GetPurpose(State.Plan,Target);
+            string Context=GetContracts(State,Block,Workspace)+"\n"
+                +Prompts.GetFixRequest(Target,IsStuck?null:Workspace.GetText(Target),Result.Errors,Result.Output)+"\nPurpose of the file: "
+                +GetPurpose(State.Plan,Target);
             string? Code=await GetCodeAsync(State,Context,IsStuck?0.8:0.2,Cancellation);
 
             if(Code is not null)

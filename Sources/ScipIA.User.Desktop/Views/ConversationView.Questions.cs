@@ -30,7 +30,8 @@ public partial class ConversationView
         for(int Index=0;Index<Request.Commands.Count;Index++)
             Detail.Append("\n  Lancer   ").Append(Request.Commands[Index]);
 
-        return Dispatcher.UIThread.InvokeAsync(()=>IsAcceptedAsync(Request.Title,"Les corrections de ces fichiers sont comprises dans l'accord.",Detail.ToString(),"Autoriser ce lot","Refuser",Cancellation));
+        return Dispatcher.UIThread.InvokeAsync(()=>IsAcceptedAsync(Request.Title,"Les corrections de ces fichiers sont comprises dans l'accord.",
+            Detail.ToString(),"Autoriser ce lot","Refuser",Cancellation));
 
     }
     // Shows the whole batch and waits for the click of the user.
@@ -38,7 +39,9 @@ public partial class ConversationView
     public Task<bool> IsModelChangeApprovedAsync(ModelProfile Stronger,string Reason,CancellationToken Cancellation)
     {
 
-        return Dispatcher.UIThread.InvokeAsync(()=>IsAcceptedAsync("Passer à "+Stronger.DisplayName+" ?",Reason+" Ce modèle est meilleur en code, mais beaucoup plus lent. Il ne servira que pour ce bloc.","","Utiliser "+Stronger.DisplayName,"Continuer sans",Cancellation));
+        return Dispatcher.UIThread.InvokeAsync(()=>IsAcceptedAsync("Passer à "+Stronger.DisplayName+" ?",
+            Reason+" Ce modèle est meilleur en code, mais beaucoup plus lent. Il ne servira que pour ce bloc.","","Utiliser "+Stronger.DisplayName,
+            "Continuer sans",Cancellation));
 
     }
     // Asks before using a stronger model on a stuck block.

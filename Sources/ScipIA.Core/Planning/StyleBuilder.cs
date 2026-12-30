@@ -22,7 +22,34 @@ public class StyleBuilder
 
     public const int STYLE_COUNT=3;
 
-    private const string SCHEMA="{\"type\":\"object\",\"required\":[\"Styles\"],\"properties\":{\"Styles\":{\"type\":\"array\",\"minItems\":3,\"maxItems\":3,\"items\":{\"type\":\"object\",\"required\":[\"Name\",\"Description\",\"Background\",\"Surface\",\"Text\",\"MutedText\",\"Accent\",\"AccentText\",\"Rounding\"],\"properties\":{\"Name\":{\"type\":\"string\"},\"Description\":{\"type\":\"string\"},\"Background\":{\"type\":\"string\"},\"Surface\":{\"type\":\"string\"},\"Text\":{\"type\":\"string\"},\"MutedText\":{\"type\":\"string\"},\"Accent\":{\"type\":\"string\"},\"AccentText\":{\"type\":\"string\"},\"Rounding\":{\"type\":\"integer\"}}}}}}";
+    private const string SCHEMA="""
+        {
+            "type": "object",
+            "required": ["Styles"],
+            "properties": {
+                "Styles": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                        "type": "object",
+                        "required": ["Name", "Description", "Background", "Surface", "Text", "MutedText", "Accent", "AccentText", "Rounding"],
+                        "properties": {
+                            "Name": {"type": "string"},
+                            "Description": {"type": "string"},
+                            "Background": {"type": "string"},
+                            "Surface": {"type": "string"},
+                            "Text": {"type": "string"},
+                            "MutedText": {"type": "string"},
+                            "Accent": {"type": "string"},
+                            "AccentText": {"type": "string"},
+                            "Rounding": {"type": "integer"}
+                        }
+                    }
+                }
+            }
+        }
+        """;
 
     private readonly IChatEngine Engine;
 

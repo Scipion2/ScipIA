@@ -13,7 +13,35 @@ public class PlanBuilder
 {
 
     private const int MAX_ATTEMPTS=4;
-    private const string SCHEMA="{\"type\":\"object\",\"required\":[\"Summary\",\"Blocks\"],\"properties\":{\"Summary\":{\"type\":\"string\"},\"Blocks\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"Name\",\"Purpose\",\"DependsOn\",\"Files\"],\"properties\":{\"Name\":{\"type\":\"string\"},\"Purpose\":{\"type\":\"string\"},\"DependsOn\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"Files\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"Path\",\"Purpose\"],\"properties\":{\"Path\":{\"type\":\"string\"},\"Purpose\":{\"type\":\"string\"}}}}}}}}}";
+    private const string SCHEMA="""
+        {
+            "type": "object",
+            "required": ["Summary", "Blocks"],
+            "properties": {
+                "Summary": {"type": "string"},
+                "Blocks": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["Name", "Purpose", "DependsOn", "Files"],
+                        "properties": {
+                            "Name": {"type": "string"},
+                            "Purpose": {"type": "string"},
+                            "DependsOn": {"type": "array", "items": {"type": "string"}},
+                            "Files": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "required": ["Path", "Purpose"],
+                                    "properties": {"Path": {"type": "string"}, "Purpose": {"type": "string"}}
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        """;
 
     private readonly IChatEngine Engine;
 

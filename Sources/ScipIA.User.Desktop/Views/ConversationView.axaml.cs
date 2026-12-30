@@ -72,7 +72,13 @@ public partial class ConversationView : UserControl,IBatchApprover
         bool IsChanging=ChangeMode.IsChecked==true;
         ProjectFields.IsVisible=!IsTalking&&!IsChanging;
         ChangeBox.IsVisible=IsChanging;
-        ModeText.Text=IsChanging?"Modifie un projet terminé : un bouton, une couleur, une fonction. Tu pourras annuler.":IsTalking?"Répond sans toucher aux fichiers. Entrée pour envoyer, Maj+Entrée pour aller à la ligne.":DesignMode.IsChecked==true?"Propose un plan en blocs et te laisse le valider. Rien n'est écrit.":"Prépare le plan, puis te demande un accord avant chaque bloc.";
+        ModeText.Text=IsChanging
+            ?"Modifie un projet terminé : un bouton, une couleur, une fonction. Tu pourras annuler."
+            :IsTalking
+            ?"Répond sans toucher aux fichiers. Entrée pour envoyer, Maj+Entrée pour aller à la ligne."
+            :DesignMode.IsChecked==true
+            ?"Propose un plan en blocs et te laisse le valider. Rien n'est écrit."
+            :"Prépare le plan, puis te demande un accord avant chaque bloc.";
 
     }
     // Explains the selected mode.
@@ -124,7 +130,10 @@ public partial class ConversationView : UserControl,IBatchApprover
 
         }
 
-        bool IsDone=ChangeMode.IsChecked==true?await SetChangeDoneAsync(Changed!,Text):await SetRequestDoneAsync(Text,TalkMode.IsChecked==true,BuildMode.IsChecked==true,(NameBox.Text??"").Trim(),LanguageBox.SelectedIndex==1?ProjectLanguage.C:ProjectLanguage.CSharp,KindBox.SelectedIndex==0);
+        bool IsDone=ChangeMode.IsChecked==true
+            ?await SetChangeDoneAsync(Changed!,Text)
+            :await SetRequestDoneAsync(Text,TalkMode.IsChecked==true,BuildMode.IsChecked==true,(NameBox.Text??"").Trim(),
+                LanguageBox.SelectedIndex==1?ProjectLanguage.C:ProjectLanguage.CSharp,KindBox.SelectedIndex==0);
 
         // A failed request comes back in the box, so nothing has to be typed again
         if(!IsDone&&string.IsNullOrEmpty(InputBox.Text))

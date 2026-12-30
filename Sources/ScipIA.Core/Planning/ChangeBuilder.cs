@@ -21,7 +21,24 @@ public class ChangeBuilder
 
     private const int MAX_ATTEMPTS=4;
     private const int FULL_TEXT_LIMIT=14000;
-    private const string SCHEMA="{\"type\":\"object\",\"required\":[\"Summary\",\"NeedsStyle\",\"Files\"],\"properties\":{\"Summary\":{\"type\":\"string\"},\"NeedsStyle\":{\"type\":\"boolean\"},\"Files\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"required\":[\"Path\",\"Change\"],\"properties\":{\"Path\":{\"type\":\"string\"},\"Change\":{\"type\":\"string\"}}}}}}";
+    private const string SCHEMA="""
+        {
+            "type": "object",
+            "required": ["Summary", "NeedsStyle", "Files"],
+            "properties": {
+                "Summary": {"type": "string"},
+                "NeedsStyle": {"type": "boolean"},
+                "Files": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "required": ["Path", "Change"],
+                        "properties": {"Path": {"type": "string"}, "Change": {"type": "string"}}
+                    }
+                }
+            }
+        }
+        """;
 
     private readonly IChatEngine Engine;
     private readonly AppPaths Paths;

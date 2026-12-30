@@ -146,7 +146,17 @@ public partial class MainView
         SelectableTextBlock Text=new SelectableTextBlock { Text=Message.Text.Replace("```csharp\n","").Replace("```c\n","").Replace("```",""),TextWrapping=TextWrapping.Wrap };
 
         if(Message.Kind=="user")
-            return new Border { Background=GetBrush("Ivory"),CornerRadius=new CornerRadius(8),Padding=new Thickness(14,10),Margin=new Thickness(40,0,0,0),HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Right,Child=Text };
+            return new Border
+            {
+
+                Background=GetBrush("Ivory"),
+                CornerRadius=new CornerRadius(8),
+                Padding=new Thickness(14,10),
+                Margin=new Thickness(40,0,0,0),
+                HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Right,
+                Child=Text
+
+            };
 
         if(Message.Kind=="notice")
         {

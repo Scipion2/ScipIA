@@ -183,11 +183,27 @@ public partial class MainWindow : Window
         // The light only blinks while the engine really gives signs of life
         IsLightOn=Now.State!=ActivityState.Working||Now.Silence>TimeSpan.FromSeconds(5)||!IsLightOn;
         ActivityLight.Opacity=IsLightOn?1:0.3;
-        ActivityLight.Fill=(IBrush)Application.Current!.FindResource(ActivitySignal.GetName(Now) switch { "working"=>"StateWorking","waiting"=>"StateWaiting","completed"=>"StateCompleted","failed"=>"StateFailed",_=>"StateReady" })!;
-        ActivityPanel.Background=IsCalling?(IBrush)Application.Current!.FindResource("PanelWaiting")!:ActivitySignal.GetName(Now)=="failed"?(IBrush)Application.Current!.FindResource("PanelFailed")!:Brushes.White;
+        ActivityLight.Fill=(IBrush)Application.Current!.FindResource(ActivitySignal.GetName(Now) switch
+        {
+
+            "working"=>"StateWorking",
+            "waiting"=>"StateWaiting",
+            "completed"=>"StateCompleted",
+            "failed"=>"StateFailed",
+            _=>"StateReady"
+
+        })!;
+        ActivityPanel.Background=IsCalling
+            ?(IBrush)Application.Current!.FindResource("PanelWaiting")!
+            :ActivitySignal.GetName(Now)=="failed"
+            ?(IBrush)Application.Current!.FindResource("PanelFailed")!
+            :Brushes.White;
         Signal.SetState(Now);
         ActivityName.Text=Name;
-        ActivityText.Text=Now.IsSilent?Now.Task+". Aucun signe depuis "+ActivityTracker.GetDurationText(Now.Silence)+" : attends encore un peu, ou clique sur Arrêter puis reprends.":Now.Task+(Now.Detail==""?"":" : "+Now.Detail);
+        ActivityText.Text=Now.IsSilent
+            ?Now.Task+". Aucun signe depuis "+ActivityTracker.GetDurationText(Now.Silence)
+                +" : attends encore un peu, ou clique sur Arrêter puis reprends."
+            :Now.Task+(Now.Detail==""?"":" : "+Now.Detail);
         ToolTip.SetTip(ActivityText,ActivityText.Text);
 
         string Elapsed="depuis "+ActivityTracker.GetDurationText(Now.Elapsed);
@@ -272,7 +288,9 @@ public partial class MainWindow : Window
         bool IsOnline=Session.Gate.GetRemaining()>TimeSpan.Zero;
         NetworkPanel.IsVisible=IsShown;
         NetworkTitle.Text=IsOnline?"Accès à internet ouvert":IsExpired?"Délai écoulé, accès coupé":"Autoriser internet pour une durée limitée ?";
-        NetworkText.Text=IsOnline?"Les fichiers et les commandes restent soumis à ton accord.":"Le modèle reste local. Dans cette version, l'accès sert seulement aux installations de la page Paramètres.";
+        NetworkText.Text=IsOnline
+            ?"Les fichiers et les commandes restent soumis à ton accord."
+            :"Le modèle reste local. Dans cette version, l'accès sert seulement aux installations de la page Paramètres.";
         DurationBox.IsVisible=!IsOnline;
         OnlineButton.IsVisible=!IsOnline;
         OfflineButton.IsVisible=IsOnline;

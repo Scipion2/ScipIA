@@ -330,7 +330,16 @@ public static partial class Program
         List<Diagnostic> Results=await Session.GetDiagnosticsAsync(CancellationToken.None);
 
         for(int Index=0;Index<Results.Count;Index++)
-            Console.WriteLine(("["+(Results[Index].IsReady?"OK":Results[Index].Label!=""?Results[Index].Label.ToUpperInvariant():"MANQUE")+"]").PadRight(16)+Results[Index].Name.PadRight(28)+Results[Index].Detail);
+        {
+
+            string Label=Results[Index].Label!=""?Results[Index].Label.ToUpperInvariant():"MANQUE";
+
+            if(Results[Index].IsReady)
+                Label="OK";
+
+            Console.WriteLine(("["+Label+"]").PadRight(16)+Results[Index].Name.PadRight(28)+Results[Index].Detail);
+
+        }
 
     }
     // Prints the state of the installation.

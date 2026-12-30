@@ -69,7 +69,9 @@ public static class SecretProtector
         {
 
             DataBlock Input=new DataBlock { Size=Bytes.Length,Data=Pin.AddrOfPinnedObject() };
-            bool IsDone=IsProtecting?CryptProtectData(ref Input,null,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,NO_WINDOW,out Output):CryptUnprotectData(ref Input,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,NO_WINDOW,out Output);
+            bool IsDone=IsProtecting
+                ?CryptProtectData(ref Input,null,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,NO_WINDOW,out Output)
+                :CryptUnprotectData(ref Input,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,IntPtr.Zero,NO_WINDOW,out Output);
 
             if(!IsDone)
                 throw new CryptographicException(Marshal.GetLastPInvokeError());

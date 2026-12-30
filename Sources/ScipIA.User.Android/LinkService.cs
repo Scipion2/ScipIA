@@ -103,7 +103,18 @@ public class LinkService : Service
         PendingIntent Target=PendingIntent.GetActivity(this,0,Open,PendingIntentFlags.Immutable|PendingIntentFlags.UpdateCurrent)!;
 
         // Private: the lock screen shows that ScipIA has news, not the name of the project
-        return new Notification.Builder(this,Channel).SetSmallIcon(Resource.Drawable.pawn)!.SetColor(unchecked((int)0xFF3A66C0))!.SetContentTitle(Title)!.SetContentText(Text)!.SetStyle(new Notification.BigTextStyle().BigText(Text))!.SetContentIntent(Target)!.SetOngoing(IsPermanent)!.SetAutoCancel(!IsPermanent)!.SetOnlyAlertOnce(IsPermanent)!.SetVisibility(NotificationVisibility.Private)!.Build()!;
+        return new Notification.Builder(this,Channel)
+            .SetSmallIcon(Resource.Drawable.pawn)!
+            .SetColor(unchecked((int)0xFF3A66C0))!
+            .SetContentTitle(Title)!
+            .SetContentText(Text)!
+            .SetStyle(new Notification.BigTextStyle().BigText(Text))!
+            .SetContentIntent(Target)!
+            .SetOngoing(IsPermanent)!
+            .SetAutoCancel(!IsPermanent)!
+            .SetOnlyAlertOnce(IsPermanent)!
+            .SetVisibility(NotificationVisibility.Private)!
+            .Build()!;
 
     }
     // Builds a notification that opens ScipIA.
@@ -163,7 +174,10 @@ public class LinkService : Service
         if(!IsEnded&&DateTime.UtcNow-LastConnected<GIVE_UP_DELAY)
             return;
 
-        Notices!.Notify(EVENT_ID,GetNotification(EVENT_CHANNEL,IsEnded?"Liaison terminée":"PC injoignable",IsEnded?"Les 6 heures sont passées. Réactive la liaison sur le PC.":"Aucune réponse depuis 30 minutes. Ouvre ScipIA pour réessayer.",false));
+        Notices!.Notify(EVENT_ID,
+            GetNotification(EVENT_CHANNEL,IsEnded?"Liaison terminée":"PC injoignable",
+                IsEnded?"Les 6 heures sont passées. Réactive la liaison sur le PC.":"Aucune réponse depuis 30 minutes. Ouvre ScipIA pour réessayer.",
+                false));
         PhoneLink.SetStopped();
         StopSelf();
 

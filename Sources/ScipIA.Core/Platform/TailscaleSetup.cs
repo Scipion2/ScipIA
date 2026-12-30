@@ -14,7 +14,8 @@ public static class TailscaleSetup
     private const string SITE="pkgs.tailscale.com";
 
     // Not given with ScipIA, because its window is not open source. The hash is published next to the file
-    public static readonly InstallFile SETUP=new InstallFile("https://"+SITE+"/stable/tailscale-setup-1.106.6.exe","tailscale-setup-1.106.6.exe",1105992,"91d41e542cf8869f071e3c7cc6d4b932fc7003d32d23e61a092cfcddea047045");
+    public static readonly InstallFile SETUP=new InstallFile("https://"+SITE+"/stable/tailscale-setup-1.106.6.exe","tailscale-setup-1.106.6.exe",
+        1105992,"91d41e542cf8869f071e3c7cc6d4b932fc7003d32d23e61a092cfcddea047045");
 
     private static string ProgramPath=>Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),"Tailscale","tailscale-ipn.exe");
 

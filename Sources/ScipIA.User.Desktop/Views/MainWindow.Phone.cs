@@ -100,7 +100,17 @@ public partial class MainWindow : ILinkDesk
     private LinkProject GetLinkProject(ProjectState State)
     {
 
-        LinkProject Result=new LinkProject { Name=State.Name,Status=GetStatusName(State.Status),IsCompleted=State.Status==BuildStatus.Completed,IsLaunchable=Session.GetProgramPath(State) is not null,IsChanged=State.Status==BuildStatus.Completed&&State.Changes.Count>0,BlockCount=State.Plan.Blocks.Count };
+        LinkProject Result=new LinkProject
+        {
+
+            Name=State.Name,
+            Status=GetStatusName(State.Status),
+            IsCompleted=State.Status==BuildStatus.Completed,
+            IsLaunchable=Session.GetProgramPath(State) is not null,
+            IsChanged=State.Status==BuildStatus.Completed&&State.Changes.Count>0,
+            BlockCount=State.Plan.Blocks.Count
+
+        };
 
         for(int Index=0;Index<State.Plan.Blocks.Count;Index++)
         {
@@ -254,7 +264,16 @@ public partial class MainWindow : ILinkDesk
         List<LinkPart> Parts=new List<LinkPart>();
 
         for(int Index=0;Index<Results.Count;Index++)
-            Parts.Add(new LinkPart { Name=Results[Index].Name,Detail=(Results[Index].IsModel&&!Results[Index].IsReady?Results[Index].Label+". ":"")+Results[Index].Detail,IsReady=Results[Index].IsReady,InstallId=Results[Index].InstallId??"",SizeText=Results[Index].InstallId is null?"":SettingsView.GetSizeText(Results[Index].InstallSize) });
+            Parts.Add(new LinkPart
+            {
+
+                Name=Results[Index].Name,
+                Detail=(Results[Index].IsModel&&!Results[Index].IsReady?Results[Index].Label+". ":"")+Results[Index].Detail,
+                IsReady=Results[Index].IsReady,
+                InstallId=Results[Index].InstallId??"",
+                SizeText=Results[Index].InstallId is null?"":SettingsView.GetSizeText(Results[Index].InstallSize)
+
+            });
 
         return Parts;
 

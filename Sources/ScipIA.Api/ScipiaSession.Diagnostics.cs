@@ -39,7 +39,16 @@ public partial class ScipiaSession
 
         Results.Add(new Diagnostic { Name="Carte graphique",IsReady=true,Detail=Computer.GetCardText() });
         Results.Add(new Diagnostic { Name="Mémoire",IsReady=Advices.Count>0,Detail=Computer.GetMemoryText()+(Advices.Count>0?"":", trop peu pour faire tourner un modèle") });
-        Results.Add(new Diagnostic { Name="Moteur llama-server",IsReady=ServerPath is not null&&!IsForeign,Detail=IsForeign?"prévu pour une carte NVIDIA, absente de ce PC":ServerPath??"absent",InstallId=(ServerPath is null||IsForeign)&&IsWindows?InstallCatalog.ENGINE_ID:null,InstallSize=Computer.Graphics=="cuda"?InstallCatalog.ENGINE_SIZE:InstallCatalog.SMALL_ENGINE_SIZE });
+        Results.Add(new Diagnostic
+        {
+
+            Name="Moteur llama-server",
+            IsReady=ServerPath is not null&&!IsForeign,
+            Detail=IsForeign?"prévu pour une carte NVIDIA, absente de ce PC":ServerPath??"absent",
+            InstallId=(ServerPath is null||IsForeign)&&IsWindows?InstallCatalog.ENGINE_ID:null,
+            InstallSize=Computer.Graphics=="cuda"?InstallCatalog.ENGINE_SIZE:InstallCatalog.SMALL_ENGINE_SIZE
+
+        });
 
         for(int Index=0;Index<Advices.Count;Index++)
         {
@@ -47,7 +56,19 @@ public partial class ScipiaSession
             ModelAdvice Advice=Advices[Index];
             double Missing=Advice.Offer.Source.Size/1e9+FREE_MARGIN-FreeSpace;
             bool IsBlocked=!Advice.IsInstalled&&Missing>0;
-            Results.Add(new Diagnostic { IsModel=true,Label=Advice.IsInstalled?"Prêt":Advice.Role,IsReady=Advice.IsInstalled,Name=Advice.Offer.DisplayName,Detail=(Advice.IsInstalled?Advice.Role+" pour ce PC. ":"")+Advice.Offer.Usage+", "+Advice.GetSpeedText()+(IsBlocked?". Il manque "+Math.Ceiling(Missing)+" Go sur le disque":""),InstallId=Advice.IsInstalled||IsBlocked?null:Advice.Offer.Id,InstallSize=Advice.Offer.Source.Size });
+            Results.Add(new Diagnostic
+            {
+
+                IsModel=true,
+                Label=Advice.IsInstalled?"Prêt":Advice.Role,
+                IsReady=Advice.IsInstalled,
+                Name=Advice.Offer.DisplayName,
+                Detail=(Advice.IsInstalled?Advice.Role+" pour ce PC. ":"")+Advice.Offer.Usage+", "+Advice.GetSpeedText()
+                    +(IsBlocked?". Il manque "+Math.Ceiling(Missing)+" Go sur le disque":""),
+                InstallId=Advice.IsInstalled||IsBlocked?null:Advice.Offer.Id,
+                InstallSize=Advice.Offer.Source.Size
+
+            });
 
         }
 
@@ -59,15 +80,42 @@ public partial class ScipiaSession
             ModelOffer? Known=ModelAdvisor.GetOffer(Profile.Id);
 
             if(Catalog.GetModelFile(Profile) is not null&&!Advices.Exists(Item=>Item.Offer.Id==Profile.Id))
-                Results.Add(new Diagnostic { IsModel=true,Label="Prêt",IsReady=true,Name=Profile.DisplayName,Detail=Profile.Usage+(Known is null?"":ModelAdvisor.IsFitting(Known,Computer)?", installé en plus":", trop lourd pour ce PC") });
+                Results.Add(new Diagnostic
+                {
+
+                    IsModel=true,
+                    Label="Prêt",
+                    IsReady=true,
+                    Name=Profile.DisplayName,
+                    Detail=Profile.Usage+(Known is null?"":ModelAdvisor.IsFitting(Known,Computer)?", installé en plus":", trop lourd pour ce PC")
+
+                });
 
         }
 
         Results.Add(await GetSdkDiagnosticAsync(Cancellation));
-        Results.Add(new Diagnostic { Name="Compilateur C",IsReady=GccPath is not null,Detail=GccPath??"absent, utile seulement pour les projets en C",InstallId=GccPath is null&&IsWindows?InstallCatalog.GCC_ID:null,InstallSize=InstallCatalog.GCC.Size });
+        Results.Add(new Diagnostic
+        {
+
+            Name="Compilateur C",
+            IsReady=GccPath is not null,
+            Detail=GccPath??"absent, utile seulement pour les projets en C",
+            InstallId=GccPath is null&&IsWindows?InstallCatalog.GCC_ID:null,
+            InstallSize=InstallCatalog.GCC.Size
+
+        });
 
         if(IsWindows)
-            Results.Add(new Diagnostic { Name="Tailscale",IsReady=TailscaleSetup.IsInstalled(),Detail=TailscaleSetup.IsInstalled()?"installé":"absent, utile seulement pour relier un téléphone. À installer depuis la page Téléphone" });
+            Results.Add(new Diagnostic
+            {
+
+                Name="Tailscale",
+                IsReady=TailscaleSetup.IsInstalled(),
+                Detail=TailscaleSetup.IsInstalled()
+                    ?"installé"
+                    :"absent, utile seulement pour relier un téléphone. À installer depuis la page Téléphone"
+
+            });
 
         Results.Add(new Diagnostic { Name="Système de fichiers",IsReady=!OperatingSystem.IsWindows()||Drive.DriveFormat=="NTFS",Detail=Drive.DriveFormat });
         Results.Add(new Diagnostic { Name="Espace libre",IsReady=FreeSpace>=FREE_MARGIN,Detail=FreeSpace.ToString("F0")+" Go" });

@@ -186,7 +186,20 @@ public partial class ConversationView
 
             int Chosen=Index;
             ProjectStyle Style=Styles[Index];
-            LinkChoice Choice=new LinkChoice { Name=Style.Name,Description=Style.Description,Background=Style.Background,Surface=Style.Surface,Text=Style.Text,MutedText=Style.MutedText,Accent=Style.Accent,AccentText=Style.AccentText,Rounding=Style.Rounding };
+            LinkChoice Choice=new LinkChoice
+            {
+
+                Name=Style.Name,
+                Description=Style.Description,
+                Background=Style.Background,
+                Surface=Style.Surface,
+                Text=Style.Text,
+                MutedText=Style.MutedText,
+                Accent=Style.Accent,
+                AccentText=Style.AccentText,
+                Rounding=Style.Rounding
+
+            };
             Button Use=new Button { Content="Choisir "+Style.Name,HorizontalAlignment=HorizontalAlignment.Stretch };
             Use.Classes.Add("accent");
             Use.Click+=(Sender,Event)=>Answer.TrySetResult((Chosen,""));
@@ -198,7 +211,16 @@ public partial class ConversationView
 
         }
 
-        TextBox WishBox=new TextBox { Name="WishBox",PlaceholderText="Le style que tu imagines, par exemple : rétro, néon sur fond noir",MinHeight=42,CornerRadius=new CornerRadius(8),VerticalContentAlignment=VerticalAlignment.Center };
+        TextBox WishBox=new TextBox
+        {
+
+            Name="WishBox",
+            PlaceholderText="Le style que tu imagines, par exemple : rétro, néon sur fond noir",
+            MinHeight=42,
+            CornerRadius=new CornerRadius(8),
+            VerticalContentAlignment=VerticalAlignment.Center
+
+        };
         Button More=new Button { Content="Proposer d'autres styles",HorizontalAlignment=HorizontalAlignment.Left };
         More.Classes.Add("Plain");
         More.Click+=(Sender,Event)=>Answer.TrySetResult((-1,(WishBox.Text??"").Trim()));
@@ -208,7 +230,12 @@ public partial class ConversationView
         Actions.Children.Add(WishBox);
         Actions.Children.Add(More);
 
-        (int Index,string Wish) Result=await GetAnswerAsync("Quel style pour "+Name+" ?","Il fixe les couleurs et les formes de toute l'application.","",Actions,Choices[0].Name,"Proposer d'autres styles",Choices,Command=>Answer.TrySetResult(Command.GetValue("accepted")!="1"?(-1,Command.GetValue("wish")):(int.TryParse(Command.GetValue("choice"),out int Chosen)&&Chosen>=0&&Chosen<Styles.Count?Chosen:0,"")),Answer,Cancellation);
+        (int Index,string Wish) Result=await GetAnswerAsync("Quel style pour "+Name+" ?",
+            "Il fixe les couleurs et les formes de toute l'application.","",Actions,Choices[0].Name,"Proposer d'autres styles",Choices,
+            Command=>Answer.TrySetResult(Command.GetValue("accepted")!="1"
+                ?(-1,Command.GetValue("wish"))
+                :(int.TryParse(Command.GetValue("choice"),out int Chosen)&&Chosen>=0&&Chosen<Styles.Count?Chosen:0,"")),
+            Answer,Cancellation);
         SetNotice(Result.Index>=0?"Style choisi : "+Styles[Result.Index].Name:"Autres styles demandés"+(Result.Wish==""?".":" : "+Result.Wish));
 
         return Result;
@@ -270,7 +297,9 @@ public partial class ConversationView
         // Runs away from the interface thread, so the window never freezes
         await Task.Run(Work,Cancellation);
         ProjectChanged?.Invoke(State);
-        SetNotice(State.Status==BuildStatus.Completed?State.Name+" est terminé : tous les blocs compilent. Relis le code, puis lance-le depuis le panneau du projet.":State.Name+" est arrêté. "+State.Report);
+        SetNotice(State.Status==BuildStatus.Completed
+            ?State.Name+" est terminé : tous les blocs compilent. Relis le code, puis lance-le depuis le panneau du projet."
+            :State.Name+" est arrêté. "+State.Report);
 
     }
     // Builds or resumes a project in the background.

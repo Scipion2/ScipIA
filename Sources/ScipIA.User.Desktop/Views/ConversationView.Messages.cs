@@ -55,7 +55,17 @@ public partial class ConversationView
 
         SetRecord("user",Text);
         SelectableTextBlock Message=new SelectableTextBlock { Text=Text,TextWrapping=TextWrapping.Wrap };
-        Messages.Children.Add(new Border { Background=GetBrush("Ivory"),CornerRadius=new CornerRadius(8),Padding=new Thickness(16,12),Margin=new Thickness(60,0,0,0),HorizontalAlignment=HorizontalAlignment.Right,Child=Message });
+        Messages.Children.Add(new Border
+        {
+
+            Background=GetBrush("Ivory"),
+            CornerRadius=new CornerRadius(8),
+            Padding=new Thickness(16,12),
+            Margin=new Thickness(60,0,0,0),
+            HorizontalAlignment=HorizontalAlignment.Right,
+            Child=Message
+
+        });
         SetScrolledToEnd();
 
     }
@@ -149,7 +159,11 @@ public partial class ConversationView
     {
 
         List<ModelAdvice> Advices=ModelAdvisor.GetAdvices(Computer,Item=>false);
-        SetNotice("Aucun modèle n'est installé.\nCarte graphique : "+Computer.GetCardText()+".\nMémoire : "+Computer.GetMemoryText()+".\n"+(Advices.Count==0?"Ce PC n'a pas assez de mémoire pour faire tourner un modèle.":"Modèle conseillé pour ce PC : "+Advices[0].Offer.DisplayName+", "+SettingsView.GetSizeText(Advices[0].Offer.Source.Size)+" à télécharger."));
+        SetNotice("Aucun modèle n'est installé.\nCarte graphique : "+Computer.GetCardText()+".\nMémoire : "+Computer.GetMemoryText()+".\n"
+            +(Advices.Count==0
+                ?"Ce PC n'a pas assez de mémoire pour faire tourner un modèle."
+                :"Modèle conseillé pour ce PC : "+Advices[0].Offer.DisplayName+", "+SettingsView.GetSizeText(Advices[0].Offer.Source.Size)
+                    +" à télécharger."));
         Button Open=new Button { Content="Voir les modèles pour ce PC" };
         Open.Classes.Add("accent");
         Open.Click+=(Sender,Event)=>SettingsAsked?.Invoke();

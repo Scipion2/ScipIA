@@ -40,7 +40,10 @@ public partial class ScipiaSession
 
         string EntryFile=HasWindow?WindowFoundation.ENTRY_FILE:Language==ProjectLanguage.CSharp?"Program.cs":"main.c";
         Activity.SetJournal(GetJournalPath(Name));
-        ProjectPlan Plan=await GetTrackedAsync("Plan de "+Name,()=>new PlanBuilder(Engine).GetPlanAsync(Request,Language,HasWindow,EntryFile,Settings.MaxFilesPerBlock,Settings.IsBlockModeEnabled,Cancellation),Result=>"Plan de "+Name+" prêt, "+Result.Blocks.Count+" blocs");
+        ProjectPlan Plan=await GetTrackedAsync("Plan de "+Name,
+            ()=>new PlanBuilder(Engine).GetPlanAsync(Request,Language,HasWindow,EntryFile,Settings.MaxFilesPerBlock,Settings.IsBlockModeEnabled,
+                Cancellation),
+            Result=>"Plan de "+Name+" prêt, "+Result.Blocks.Count+" blocs");
 
         return new ProjectState { Name=Name,Language=Language,HasWindow=HasWindow,Request=Request,Plan=Plan };
 
@@ -57,6 +60,21 @@ public partial class ScipiaSession
 
     private async Task SetWorkedAsync(ProjectState State,string Title,IBatchApprover Approver,Action<string> Progress,Func<ProjectBuilder,Task> Work)
     {
+
+        string? GetEndText(ProjectState Result)
+        {
+
+            if(Result.Status!=BuildStatus.Completed)
+                return null;
+
+            if(Result.Report!="")
+                return Result.Name+" : "+Result.Report.Split('\n')[0];
+
+            // A project is masculine in French, the other works are feminine
+            return Title+(Title.StartsWith("Projet",StringComparison.Ordinal)?" terminé":" terminée");
+
+        }
+        // Writes the final state, or returns null when the work did not reach its end.
 
         // An open program locks the files that the compiler must replace
         Runner.SetStopped(State.Name);
@@ -77,7 +95,7 @@ public partial class ScipiaSession
 
             return State;
 
-        },Result=>Result.Status!=BuildStatus.Completed?null:State.Report!=""?State.Name+" : "+State.Report.Split('\n')[0]:Title+" terminé"+(Title.StartsWith("Projet",StringComparison.Ordinal)?"":"e"));
+        },GetEndText);
 
         if(State.Status!=BuildStatus.Completed)
             Activity.SetState(State.Status==BuildStatus.Refused?ActivityState.Stopped:ActivityState.Failed,"Projet "+State.Name+" arrêté. "+State.Report.Split('\n')[0]);

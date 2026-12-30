@@ -49,7 +49,9 @@ public class CSharpCompiler : ICompiler
 
         File.WriteAllText(Path.Combine(Workspace.Folder,"nuget.config"),"<configuration><packageSources><clear /></packageSources></configuration>");
 
-        List<string> Arguments=["build",ProjectPath,"-nologo","-v","q","-p:ImportDirectoryBuildProps=false","-p:ImportDirectoryBuildTargets=false","-p:ImportDirectoryPackagesProps=false","-p:NuGetAudit=false","-p:UseSharedCompilation=false","-nodeReuse:false"];
+        List<string> Arguments=["build",ProjectPath,"-nologo","-v","q","-p:ImportDirectoryBuildProps=false",
+            "-p:ImportDirectoryBuildTargets=false","-p:ImportDirectoryPackagesProps=false","-p:NuGetAudit=false","-p:UseSharedCompilation=false",
+            "-nodeReuse:false"];
         (int ExitCode,string Output)=await ProcessRunner.GetOutputAsync(DotnetTool.GetCommand(Paths),Arguments,Workspace.Folder,TimeSpan.FromMinutes(10),Cancellation);
 
         return CompilerOutput.GetResult(Workspace,ERROR_PATTERN,ExitCode,Output);
@@ -84,7 +86,8 @@ public class CSharpCompiler : ICompiler
         Text.AppendLine("  </PropertyGroup>");
 
         if(Style is not null)
-            Text.Append(WindowFoundation.GetLibraryItems(WindowFoundation.GetLibraryFolder(Paths)??throw new FileNotFoundException("Les bibliothèques d'interface de ScipIA sont introuvables dans App."),ProjectFolder));
+            Text.Append(WindowFoundation.GetLibraryItems(WindowFoundation.GetLibraryFolder(Paths)??throw new FileNotFoundException("Les bibliothèques d'interface de ScipIA sont introuvables dans App."),
+                ProjectFolder));
 
         Text.AppendLine("</Project>");
 

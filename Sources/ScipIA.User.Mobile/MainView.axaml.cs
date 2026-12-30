@@ -72,7 +72,8 @@ public partial class MainView : UserControl
         Online30.Click+=(Sender,Event)=>SetOnlineAsked("30");
         Online60.Click+=(Sender,Event)=>SetOnlineAsked("60");
         OfflineButton.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.OFFLINE);
-        SaveButton.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.SETTINGS,("blocks",BlockSwitch.IsChecked==true?"1":"0"),("files",((int)(FilesBox.Value??3)).ToString()),("corrections",((int)(CorrectionsBox.Value??10)).ToString()));
+        SaveButton.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.SETTINGS,("blocks",BlockSwitch.IsChecked==true?"1":"0"),
+            ("files",((int)(FilesBox.Value??3)).ToString()),("corrections",((int)(CorrectionsBox.Value??10)).ToString()));
         PartsButton.Click+=async (Sender,Event)=>await SetPartsShownAsync();
         SpeedButton.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.SPEED);
         CompareButton.Click+=async (Sender,Event)=>await SetSentAsync(LinkCommand.COMPARE);

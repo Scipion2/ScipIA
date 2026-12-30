@@ -142,9 +142,48 @@ public static class StyleChecker
         return
         [
 
-            new ProjectStyle { Name="Clair et sobre",Description="Fond clair, cartes blanches et bleu franc.",Background="#F4F6FA",Surface="#FFFFFF",Text="#161B26",MutedText="#525C70",Accent="#2F62D0",AccentText="#FFFFFF",Rounding=8 },
-            new ProjectStyle { Name="Sombre et contrasté",Description="Fond presque noir, cartes ardoise et vert d'eau.",Background="#12161C",Surface="#1E252E",Text="#F0F3F6",MutedText="#A9B4C0",Accent="#3FC1A5",AccentText="#0B1613",Rounding=6 },
-            new ProjectStyle { Name="Chaleureux",Description="Fond crème, formes rondes et rouge brique.",Background="#FBF4EA",Surface="#FFFFFF",Text="#2B2019",MutedText="#6B5748",Accent="#B4432F",AccentText="#FFFFFF",Rounding=16 }
+            new ProjectStyle
+            {
+
+                Name="Clair et sobre",
+                Description="Fond clair, cartes blanches et bleu franc.",
+                Background="#F4F6FA",
+                Surface="#FFFFFF",
+                Text="#161B26",
+                MutedText="#525C70",
+                Accent="#2F62D0",
+                AccentText="#FFFFFF",
+                Rounding=8
+
+            },
+            new ProjectStyle
+            {
+
+                Name="Sombre et contrasté",
+                Description="Fond presque noir, cartes ardoise et vert d'eau.",
+                Background="#12161C",
+                Surface="#1E252E",
+                Text="#F0F3F6",
+                MutedText="#A9B4C0",
+                Accent="#3FC1A5",
+                AccentText="#0B1613",
+                Rounding=6
+
+            },
+            new ProjectStyle
+            {
+
+                Name="Chaleureux",
+                Description="Fond crème, formes rondes et rouge brique.",
+                Background="#FBF4EA",
+                Surface="#FFFFFF",
+                Text="#2B2019",
+                MutedText="#6B5748",
+                Accent="#B4432F",
+                AccentText="#FFFFFF",
+                Rounding=16
+
+            }
 
         ];
 

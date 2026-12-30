@@ -132,7 +132,9 @@ public partial class MainView
         SendButton.IsEnabled=false;
         string Mode=ChangeMode.IsChecked==true?"change":TalkMode.IsChecked==true?"talk":DesignMode.IsChecked==true?"design":"build";
 
-        if(await SetSentAsync(LinkCommand.SEND,("text",Text),("mode",Mode),("title",Mode=="change"?(ChangeBox.SelectedItem as string)??"":TitleBox.Text??""),("language",LanguageBox.SelectedIndex==1?"C":"C#"),("kind",KindBox.SelectedIndex==0?"window":"console")))
+        if(await SetSentAsync(LinkCommand.SEND,("text",Text),("mode",Mode),
+                ("title",Mode=="change"?(ChangeBox.SelectedItem as string)??"":TitleBox.Text??""),("language",LanguageBox.SelectedIndex==1?"C":"C#"),
+                ("kind",KindBox.SelectedIndex==0?"window":"console")))
             RequestBox.Text="";
 
         SendButton.IsEnabled=true;

@@ -23,8 +23,12 @@ public static class InstallCatalog
     public const string DOTNET_ID="dotnet";
     public const string GCC_ID="gcc";
 
-    public static readonly InstallFile DOTNET=new InstallFile("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip","dotnet-sdk-10.0.405-win-x64.zip",303609984,"0f6f74b00a3a610520f722ae54ef00fdd5039df797eae23f42ed705a0d7d156759ca4aedbf888f5039d60d75e9a547e330e03e3f73a567a06c519fb09237c282");
-    public static readonly InstallFile GCC=new InstallFile("https://github.com/brechtsanders/winlibs_mingw/releases/download/16.1.0posix-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.1.0-mingw-w64ucrt-14.0.0-r3.zip","winlibs-x86_64-posix-seh-gcc-16.1.0-mingw-w64ucrt-14.0.0-r3.zip",272687771,"4273565109cd8ab8ecef1b0dc2a56fd7f5c7ee0885840a1c011b9325160ec0c3");
+    public static readonly InstallFile DOTNET=new InstallFile("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.405/dotnet-sdk-10.0.405-win-x64.zip",
+        "dotnet-sdk-10.0.405-win-x64.zip",303609984,
+        "0f6f74b00a3a610520f722ae54ef00fdd5039df797eae23f42ed705a0d7d156759ca4aedbf888f5039d60d75e9a547e330e03e3f73a567a06c519fb09237c282");
+    public static readonly InstallFile GCC=new InstallFile("https://github.com/brechtsanders/winlibs_mingw/releases/download/16.1.0posix-14.0.0-ucrt-r3/winlibs-x86_64-posix-seh-gcc-16.1.0-mingw-w64ucrt-14.0.0-r3.zip",
+        "winlibs-x86_64-posix-seh-gcc-16.1.0-mingw-w64ucrt-14.0.0-r3.zip",272687771,
+        "4273565109cd8ab8ecef1b0dc2a56fd7f5c7ee0885840a1c011b9325160ec0c3");
 
     // Fixed version, so everybody installs the engine that was chosen for ScipIA
     private const string ENGINE_TAG="b11785";
