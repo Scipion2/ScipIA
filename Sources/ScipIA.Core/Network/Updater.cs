@@ -1,8 +1,8 @@
 // Finds, checks and installs the new versions of ScipIA published on GitHub.
+
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,24 +12,6 @@ using System.Threading.Tasks;
 using ScipIA.Core.Storage;
 
 namespace ScipIA.Core.Network;
-
-public class UpdateFile
-{
-
-    public string FileName { get; set; }="";
-    public long Size { get; set; }
-    public string Hash { get; set; }="";
-
-}
-
-public class UpdateRelease
-{
-
-    public string Version { get; set; }="";
-    public string Notes { get; set; }="";
-    public UpdateFile Installer { get; set; }=new UpdateFile();
-
-}
 
 public class Updater
 {

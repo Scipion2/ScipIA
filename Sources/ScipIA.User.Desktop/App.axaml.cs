@@ -1,4 +1,5 @@
 // Starts the desktop interface of ScipIA and shows a clear message when it cannot open.
+
 using System;
 using Avalonia;
 using Avalonia.Controls;
@@ -52,19 +53,5 @@ public class App : Application
 
     }
     // Returns the main window, or a window explaining the problem.
-
-}
-
-public static class Program
-{
-
-    [STAThread]
-    public static int Main(string[] Arguments)
-    {
-
-        return AppBuilder.Configure<App>().UsePlatformDetect().StartWithClassicDesktopLifetime(Arguments);
-
-    }
-    // Runs the interface until the last window closes.
 
 }

@@ -1,8 +1,6 @@
 // Single door to the internet: closed by default, opened by the user for a limited time.
 using System;
-using System.Net.Http;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace ScipIA.Core.Network;
 

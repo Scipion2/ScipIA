@@ -1,34 +1,14 @@
-// Android entry points of ScipIA: the application and its only main screen.
+// Main screen of ScipIA on Android.
+
 using System;
 using Android.App;
 using Android.Content.PM;
 using Android.OS;
-using Android.Runtime;
 using Android.Views;
 using Avalonia.Android;
 using ScipIA.User.Mobile;
 
 namespace ScipIA.User.Android;
-
-[Application]
-public class ScipiaApplication : AvaloniaAndroidApplication<App>
-{
-
-    protected ScipiaApplication(IntPtr Reference,JniHandleOwnership Transfer) : base(Reference,Transfer)
-    {
-    }
-    // Required by Android.
-
-    public override void OnCreate()
-    {
-
-        App.Phone=new PhoneSystem(this);
-        base.OnCreate();
-
-    }
-    // Gives the phone to the interface before it starts.
-
-}
 
 [Activity(Label="ScipIA",MainLauncher=true,Theme="@style/ScipiaTheme",LaunchMode=LaunchMode.SingleTask,WindowSoftInputMode=SoftInput.AdjustResize,ScreenOrientation=ScreenOrientation.Portrait,ConfigurationChanges=ConfigChanges.Orientation|ConfigChanges.ScreenSize|ConfigChanges.UiMode|ConfigChanges.KeyboardHidden|ConfigChanges.Density|ConfigChanges.FontScale)]
 public class MainActivity : AvaloniaMainActivity
