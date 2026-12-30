@@ -44,6 +44,7 @@ public static partial class Program
         Tests.Add(("Reflexion separee du texte et comptee",SetThoughtTestedAsync));
         Tests.Add(("Etat visible : travail, attente, silence, fin",SetActivityTestedAsync));
         Tests.Add(("Moteur en panne relance",SetEngineFailureTestedAsync));
+        Tests.Add(("Carte graphique qui refuse : seconde tentative prudente",SetCardRefusalTestedAsync));
         Tests.Add(("Bloc coince : modele puissant sur accord",SetEscalationTestedAsync));
         Tests.Add(("Bloc coince : refus respecte",SetEscalationRefusedTestedAsync));
         Tests.Add(("Ancien catalogue toujours lisible",SetOldCatalogTestedAsync));

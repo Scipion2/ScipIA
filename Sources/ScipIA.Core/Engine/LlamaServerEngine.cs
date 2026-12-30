@@ -15,12 +15,17 @@ namespace ScipIA.Core.Engine;
 public class LlamaServerEngine : IChatEngine
 {
 
+    // Error of the graphics card when Windows lacks memory, known and intermittent: github.com/ollama/ollama/issues/17380
+    private const string CARD_REFUSAL="shared object initialization failed";
+
     private readonly AppPaths Paths;
     private readonly ModelCatalog Catalog;
     private readonly string ProcessIdPath;
     private Process? Server;
     private ChatClient? Client;
     private TextWriter? Log;
+    private volatile bool IsCardRefusing;
+    private bool IsCautious;
 
     public ModelProfile? Model { get; private set; }
     public event Action<EngineActivity>? ActivityChanged;
@@ -87,8 +92,34 @@ public class LlamaServerEngine : IChatEngine
     private async Task SetStartedAsync(CancellationToken Cancellation)
     {
 
+        // The refusal can also come later, during an answer
+        if(IsCardRefusing)
+            IsCautious=true;
+
+        try
+        {
+
+            await SetServerStartedAsync(false,Cancellation);
+
+        }
+        catch(InvalidOperationException) when(IsCardRefusing&&!IsCautious)
+        {
+
+            // Kept until ScipIA closes, so the next loadings do not lose two minutes on the same refusal
+            IsCautious=true;
+            await SetServerStartedAsync(true,Cancellation);
+
+        }
+
+    }
+    // Starts the engine, and tries once more in a cautious way when the graphics card refuses.
+
+    private async Task SetServerStartedAsync(bool IsLogKept,CancellationToken Cancellation)
+    {
+
         SetStopped();
         SetOrphanStopped();
+        IsCardRefusing=false;
 
         ModelProfile Profile=Model??throw new InvalidOperationException("Aucun modèle sélectionné.");
         string ServerPath=GetServerPath()??throw new FileNotFoundException("llama-server est absent du dossier Outils.");
@@ -107,7 +138,7 @@ public class LlamaServerEngine : IChatEngine
 
         };
         string[] Arguments=["--offline","--host","127.0.0.1","--port",Port.ToString(),"-m",ModelFile,"-c",Profile.ContextSize.ToString(),"-np",
-            "1","--load-mode",Profile.LoadMode,"--reasoning-budget",Profile.ReasoningBudget.ToString(),"--reasoning-budget-message",
+            "1","--load-mode",IsCautious?"auto":Profile.LoadMode,"--reasoning-budget",Profile.ReasoningBudget.ToString(),"--reasoning-budget-message",
             "\nI have analysed enough. I now write the final answer.\n"];
 
         for(int Index=0;Index<Arguments.Length;Index++)
@@ -119,8 +150,12 @@ public class LlamaServerEngine : IChatEngine
         // The key goes through the environment, so other programs cannot read it in the command line
         Info.Environment["LLAMA_API_KEY"]=ApiKey;
 
+        // The card loads its programs at the start, before the model fills the memory: github.com/ollama/ollama/pull/18978
+        if(IsCautious)
+            Info.Environment["CUDA_MODULE_LOADING"]="EAGER";
+
         // Both output streams write from different threads, so the log is shared safely
-        TextWriter CurrentLog=TextWriter.Synchronized(new StreamWriter(Path.Combine(Paths.Logs,"moteur-"+Profile.Id+".log"),false) { AutoFlush=true });
+        TextWriter CurrentLog=TextWriter.Synchronized(new StreamWriter(Path.Combine(Paths.Logs,"moteur-"+Profile.Id+".log"),IsLogKept) { AutoFlush=true });
         Log=CurrentLog;
         Server=new Process { StartInfo=Info };
         Server.OutputDataReceived+=(Sender,Event)=>SetLogLine(CurrentLog,Event.Data);
@@ -140,7 +175,16 @@ public class LlamaServerEngine : IChatEngine
             {
 
                 if(Server.HasExited)
-                    throw new InvalidOperationException("Le moteur s'est arrêté au chargement. Détail dans Journaux/moteur-"+Profile.Id+".log");
+                {
+
+                    // The last lines arrive after the end of the process, and they hold the cause
+                    await Server.WaitForExitAsync(Cancellation);
+
+                    throw new InvalidOperationException((IsCardRefusing
+                        ?"La carte graphique a refusé le modèle, sans doute par manque de mémoire libre. Ferme les programmes lourds, comme le navigateur ou un jeu, puis réessaie."
+                        :"Le moteur s'est arrêté au chargement.")+" Détail dans Journaux/moteur-"+Profile.Id+".log");
+
+                }
 
                 await Task.Delay(500,Cancellation);
                 IsReady=await Candidate.IsReadyAsync(Cancellation);
@@ -162,14 +206,19 @@ public class LlamaServerEngine : IChatEngine
     }
     // Runs llama-server offline on a private port and waits until the model is loaded.
 
-    private static void SetLogLine(TextWriter Target,string? Line)
+    private void SetLogLine(TextWriter Target,string? Line)
     {
 
         try
         {
 
-            if(Line is not null)
-                Target.WriteLine(Line);
+            if(Line is null)
+                return;
+
+            if(Line.Contains(CARD_REFUSAL,StringComparison.Ordinal))
+                IsCardRefusing=true;
+
+            Target.WriteLine(Line);
 
         }
         catch(ObjectDisposedException)
@@ -177,7 +226,7 @@ public class LlamaServerEngine : IChatEngine
         }
 
     }
-    // Adds a line to the engine log, ignoring those received after the stop.
+    // Adds a line to the engine log and notices a refusal of the card, ignoring the lines received after the stop.
 
     private static int GetFreePort()
     {
