@@ -32,6 +32,8 @@ User -> Api -> Core, dans un seul sens. L'interface passe toujours par ScipiaSes
 | Network | Accès à internet limité dans le temps |
 | Platform | Code propre à un système |
 
+Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée en plusieurs fichiers : ProjectBuilder.cs construit, ProjectBuilder.Corrections.cs corrige, ProjectBuilder.Changes.cs retouche. L'en-tête de chaque fichier dit ce qu'il contient.
+
 ## Installer ScipIA sur un autre PC
 
 - Lancer ScipIA-Installateur.exe (Windows 10 ou 11, 64 bits). Aucun droit administrateur n'est demandé.

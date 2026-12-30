@@ -17,3 +17,4 @@ Outils/*
 Projets/*
 Journaux/*
 !*/.gitkeep
+*.ancien/
