@@ -1,4 +1,5 @@
 // Installs and opens Tailscale on Windows, with the official setup program taken from Tailscale.
+
 using System;
 using System.Diagnostics;
 using System.IO;

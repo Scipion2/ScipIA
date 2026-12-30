@@ -1,4 +1,5 @@
 // Files written by ScipIA itself in every application with a window: start, style and libraries.
+
 using System;
 using System.IO;
 using System.Text;

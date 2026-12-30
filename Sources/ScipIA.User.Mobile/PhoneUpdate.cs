@@ -1,4 +1,5 @@
 // Receives the new version of the application from the computer, through the encrypted link.
+
 using System;
 using System.IO;
 using System.Security.Cryptography;

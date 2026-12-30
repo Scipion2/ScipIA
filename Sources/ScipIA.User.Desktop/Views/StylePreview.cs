@@ -1,4 +1,5 @@
 // Small picture of a style, the same on the computer and on the phone.
+
 using System;
 using Avalonia;
 using Avalonia.Controls;

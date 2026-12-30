@@ -11,7 +11,7 @@ Assistant IA local : discussion, changement de modèle, création de projets C# 
 | Modeles | Fichiers .gguf et catalogue.json |
 | Outils | llama.cpp, compilateur C et SDK .NET, chacun dans son sous-dossier |
 | Projets | Seul dossier où l'agent écrit |
-| Journaux | projet-NOM.log (étapes datées), moteur-MODELE.log, progression, sauvegardes, paramètres |
+| Journaux | projet-NOM.log (étapes datées), moteur-MODELE.log, progression, sauvegardes (20 dernières versions de chaque fichier, et une copie complète avant chaque retouche), paramètres |
 | Telephone | ScipIA.apk pour Android et sa clé de signature |
 | Installation | Script de l'installateur Windows |
 | Sources | Code de ScipIA |

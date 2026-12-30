@@ -1,4 +1,5 @@
 // Makes the taskbar button blink when ScipIA waits for the user.
+
 using System;
 using System.Runtime.InteropServices;
 

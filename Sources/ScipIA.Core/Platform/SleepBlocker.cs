@@ -1,4 +1,5 @@
 // Prevents Windows from sleeping during a long generation.
+
 using System;
 using System.Runtime.InteropServices;
 

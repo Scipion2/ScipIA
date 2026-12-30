@@ -1,4 +1,5 @@
 // Downloads the official Tailscale application and refuses any other file.
+
 using System;
 using System.IO;
 using System.Net.Http;

@@ -1,4 +1,5 @@
 // Only access of the agent to the disk: one project folder, checked paths, saved versions.
+
 using System;
 using System.IO;
 using System.Text;
@@ -12,6 +13,9 @@ public class ProjectWorkspace
 
     // The window reads the files while the agent writes them
     internal static readonly object FILE_LOCK=new object();
+
+    // Previous versions kept for each file, the oldest ones are deleted
+    public const int MAX_BACKUPS=20;
 
     // Build files are absent on purpose: an MSBuild project can run any command while compiling
     private static readonly string[] ALLOWED_EXTENSIONS=[".cs",".c",".h",".md",".txt"];
@@ -175,6 +179,7 @@ public class ProjectWorkspace
             string BackupPath=Path.Combine(Paths.Backups,Name,Normalized+"."+DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fffffff"));
             Directory.CreateDirectory(Path.GetDirectoryName(BackupPath)!);
             File.Copy(FullPath,BackupPath);
+            SetOldBackupsDeleted(Normalized);
 
         }
 
@@ -187,5 +192,31 @@ public class ProjectWorkspace
 
     }
     // Writes a file listed in the approved batch, after saving its previous version.
+
+    private void SetOldBackupsDeleted(string Normalized)
+    {
+
+        string BackupFolder=Path.GetDirectoryName(Path.Combine(Paths.Backups,Name,Normalized))!;
+        string[] Copies=Directory.GetFiles(BackupFolder,Path.GetFileName(Normalized)+".*");
+
+        // The date is in the name, so the oldest copies come first
+        Array.Sort(Copies,StringComparer.Ordinal);
+
+        try
+        {
+
+            for(int Index=0;Index<Copies.Length-MAX_BACKUPS;Index++)
+                File.Delete(Copies[Index]);
+
+        }
+        catch(Exception Error) when(Error is IOException or UnauthorizedAccessException)
+        {
+
+            // A copy opened by another program is deleted next time, the project goes on
+
+        }
+
+    }
+    // Keeps the last versions of a file. The copies made before a change are elsewhere and stay complete.
 
 }

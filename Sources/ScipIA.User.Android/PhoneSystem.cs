@@ -1,4 +1,5 @@
 // Gives the interface access to Android: key store, camera, lock, battery and service.
+
 using System;
 using System.Net.Http;
 using System.Text.Json;

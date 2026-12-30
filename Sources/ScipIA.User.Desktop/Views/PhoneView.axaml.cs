@@ -1,4 +1,5 @@
 // Page of the phone: opening of the link, pairing by QR code and revocation.
+
 using System;
 using System.Collections.Generic;
 using System.Net;

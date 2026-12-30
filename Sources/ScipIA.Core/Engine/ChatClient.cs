@@ -1,4 +1,5 @@
 // Speaks the OpenAI compatible protocol of llama-server over the local loopback.
+
 using System;
 using System.Diagnostics;
 using System.IO;

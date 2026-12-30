@@ -1,4 +1,5 @@
 // Shows the state of ScipIA outside its window: taskbar button and icon near the clock.
+
 using System;
 using System.IO;
 using Avalonia;

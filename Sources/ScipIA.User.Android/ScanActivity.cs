@@ -1,4 +1,5 @@
 // Full screen camera that looks for the QR code shown by the computer. No picture is kept.
+
 using System;
 using System.Collections.Generic;
 using System.Threading;

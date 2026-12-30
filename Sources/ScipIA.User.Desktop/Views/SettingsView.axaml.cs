@@ -1,4 +1,5 @@
 // Settings of the projects, state of the installation and speed of the model.
+
 using System;
 using System.Collections.Generic;
 using System.IO;

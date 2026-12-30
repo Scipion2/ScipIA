@@ -1,4 +1,5 @@
 // Single use code shown as a QR code by the computer and read by the phone.
+
 using System;
 using System.Net;
 using System.Security.Cryptography;

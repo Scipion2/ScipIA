@@ -1,4 +1,5 @@
 // Small program of the Launcher folder: it opens the ScipIA window kept in App.
+
 using System;
 using System.Diagnostics;
 using System.IO;

@@ -1,4 +1,5 @@
 // Keeps the keys of the phones unreadable for the other users of the computer.
+
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
