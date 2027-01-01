@@ -184,6 +184,9 @@ public partial class ConversationView
         Messages.Children.Clear();
         SetWelcome();
 
+        if(GetTopic()!="")
+            SetNotice("La mémoire de "+GetTopic()+" est gardée. Pour l'effacer, utilise le bouton Mémoire du projet.");
+
     }
     // Starts a new conversation.
 

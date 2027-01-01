@@ -250,7 +250,13 @@ public static partial class Program
     private static async Task SetReplyShownAsync(ScipiaSession Session,string Text,CancellationToken Cancellation)
     {
 
-        ChatResult Answer=await Session.GetReplyAsync(Text,Console.Write,Cancellation);
+        string Topic=Session.GetTopic(Text,Session.Settings.TopicName);
+
+        if(Topic!=Session.Settings.TopicName)
+            Console.WriteLine("Projet suivi : "+Topic);
+
+        Session.SetTopicSaved(Topic);
+        ChatResult Answer=await Session.GetReplyAsync(Text,Console.Write,Cancellation,Topic);
         Console.WriteLine(Answer.IsTruncated?"\n[Réponse coupée : limite atteinte]":"");
 
     }

@@ -134,7 +134,7 @@ public partial class MainView
 
         if(await SetSentAsync(LinkCommand.SEND,("text",Text),("mode",Mode),
                 ("title",Mode=="change"?(ChangeBox.SelectedItem as string)??"":TitleBox.Text??""),("language",LanguageBox.SelectedIndex==1?"C":"C#"),
-                ("kind",KindBox.SelectedIndex==0?"window":"console")))
+                ("kind",KindBox.SelectedIndex==0?"window":"console"),("topic",GetTopic())))
             RequestBox.Text="";
 
         SendButton.IsEnabled=true;
@@ -147,6 +147,7 @@ public partial class MainView
 
         ProjectFields.IsVisible=TalkMode.IsChecked!=true&&ChangeMode.IsChecked!=true;
         ChangeBox.IsVisible=ChangeMode.IsChecked==true;
+        TopicBox.IsVisible=TalkMode.IsChecked==true;
 
     }
     // Shows the fields of the selected mode.

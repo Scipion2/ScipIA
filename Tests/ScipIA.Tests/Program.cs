@@ -51,6 +51,9 @@ public static partial class Program
         Tests.Add(("Flux coupe detecte",SetCutStreamTestedAsync));
         Tests.Add(("Changement de modele, conversation gardee",SetModelSwitchTestedAsync));
         Tests.Add(("Historique limite a la memoire du modele",SetHistoryTestedAsync));
+        Tests.Add(("Memoire : projet connu, gardee apres fermeture",MemoryTests.SetProjectTestedAsync));
+        Tests.Add(("Memoire : resume des anciens echanges, rien de perdu",MemoryTests.SetCondensedTestedAsync));
+        Tests.Add(("Memoire : projet reconnu dans la phrase",MemoryTests.SetTopicTestedAsync));
         Tests.Add(("Reglages conserves",SetSettingsTestedAsync));
         Tests.Add(("Projet C# complet en deux blocs",SetCSharpProjectTestedAsync));
         Tests.Add(("Correction apres erreur",SetCorrectionTestedAsync));

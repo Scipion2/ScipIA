@@ -269,12 +269,14 @@ public static class Program
 
         Desk.State=GetWaitingState(2);
         await SetWaitedAsync(()=>GetNamed<Border>(Screen,"QuestionCard").IsVisible,"question");
+        SetChecked(GetNamed<TextBlock>(Screen,"AcceptLabel").Text=="Autoriser ce lot"&&GetNamed<TextBlock>(Screen,"RefuseLabel").Text=="Refuser"&&GetNamed<TextBlock>(Screen,"AcceptLabel").Bounds.Width>40,"Boutons sans texte");
         await SetPictureAsync(Screen,"t4-accord");
         await SetClickedAsync(Screen,"AcceptButton");
         await SetWaitedAsync(()=>Desk.Commands.Exists(Item=>Item.Name==LinkCommand.ANSWER&&Item.GetValue("id")=="2"&&Item.GetValue("accepted")=="1"),"reponse");
         await SetWaitedAsync(()=>!GetNamed<Border>(Screen,"QuestionCard").IsVisible,"question cachee");
         Desk.State=GetWaitingState(3);
         await SetWaitedAsync(()=>GetNamed<Border>(Screen,"QuestionCard").IsVisible,"question suivante");
+        await SetPictureAsync(Screen,"t15-accord-suivant");
         await SetClickedAsync(Screen,"RefuseButton");
         await SetWaitedAsync(()=>Desk.Commands.Exists(Item=>Item.Name==LinkCommand.ANSWER&&Item.GetValue("id")=="3"&&Item.GetValue("accepted")=="0"),"refus");
 
@@ -298,6 +300,36 @@ public static class Program
         await SetTextClickedAsync(Screen,"Choisir Clair");
         await SetWaitedAsync(()=>Desk.Commands.Exists(Item=>Item.GetValue("id")=="21"&&Item.GetValue("accepted")=="1"&&Item.GetValue("choice")=="1"),"style choisi");
 
+        // A question without text on its buttons still shows what they do
+        LinkState Silent=GetWaitingState(22);
+        Silent.Question!.AcceptText="";
+        Silent.Question.RefuseText="";
+        Desk.State=Silent;
+        await SetWaitedAsync(()=>GetNamed<TextBlock>(Screen,"AcceptLabel").Text=="Accepter"&&GetNamed<TextBlock>(Screen,"RefuseLabel").Text=="Refuser","texte de secours");
+
+        // A running project has nothing to resume, a stopped one has
+        LinkState Running=GetState("working","Au travail",30);
+        Running.Projects[1].IsRunning=true;
+        Desk.State=Running;
+        GetNamed<RadioButton>(Screen,"ProjectTab").IsChecked=true;
+        await SetWaitedAsync(()=>HasText(Screen,"ScipIA travaille dessus en ce moment."),"projet en cours");
+        SetChecked(!HasText(Screen,"Reprendre"),"Reprendre propose pendant le travail");
+        await SetPictureAsync(Screen,"t16-projet-en-cours");
+        LinkState Stopped=GetState("ready","Prêt",31);
+        Stopped.Projects[1].Status="interrompu";
+        Stopped.Topic="ProjetBuzzer";
+        Desk.State=Stopped;
+        await SetWaitedAsync(()=>HasText(Screen,"Reprendre"),"reprise possible");
+
+        // The discussion follows the project chosen on the computer, then the one chosen here
+        GetNamed<RadioButton>(Screen,"AskTab").IsChecked=true;
+        await SetWaitedAsync(()=>GetNamed<ComboBox>(Screen,"TopicBox").SelectedItem as string=="ProjetBuzzer","projet suivi");
+        await SetPictureAsync(Screen,"t17-discussion");
+        GetNamed<ComboBox>(Screen,"TopicBox").SelectedItem="PremierTest";
+        await Task.Delay(1300);
+        GetNamed<TextBox>(Screen,"RequestBox").Text="Il reste quoi ?";
+        await SetClickedAsync(Screen,"SendButton");
+        await SetWaitedAsync(()=>Desk.Commands.Exists(Item=>Item.GetValue("mode")=="talk"&&Item.GetValue("topic")=="PremierTest"),"projet de la discussion");
         Desk.State=GetState("completed","Terminé",4);
         Desk.State.Projects[1].IsCompleted=true;
         Desk.State.Projects[1].IsLaunchable=true;
@@ -369,6 +401,14 @@ public static class Program
     // Plays a whole visit: lock, pairing, approval, request, projects, settings, cut.
 
     //[Section Helpers]
+
+    private static bool HasText(Window Screen,string Text)
+    {
+
+        return Screen.GetVisualDescendants().OfType<TextBlock>().Any(Item=>Item.IsEffectivelyVisible&&Item.Text==Text);
+
+    }
+    // Tells whether a text can be read on the screen.
 
     private static void SetChecked(bool IsTrue,string Message)
     {

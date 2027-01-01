@@ -136,17 +136,9 @@ public static partial class Program
             Console.WriteLine("Aucun projet enregistré.");
 
         for(int Index=0;Index<States.Count;Index++)
-            Console.WriteLine(States[Index].Name.PadRight(24)+GetStatusName(States[Index].Status));
+            Console.WriteLine(States[Index].Name.PadRight(24)+Session.GetStatusName(States[Index]));
 
     }
     // Resumes the project given, or lists the projects.
-
-    private static string GetStatusName(BuildStatus Status)
-    {
-
-        return Status switch { BuildStatus.Completed=>"terminé",BuildStatus.Refused=>"lot refusé",BuildStatus.Blocked=>"bloqué",_=>"interrompu" };
-
-    }
-    // Returns the French name of a status.
 
 }

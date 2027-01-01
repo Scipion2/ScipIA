@@ -77,6 +77,7 @@ public partial class MainWindow : ILinkDesk
             InstallText=Settings.InstallReport,
             SpeedText=Settings.SpeedReport,
             MessageCount=Conversation.RecordCount,
+            Topic=Session.Settings.TopicName,
             PhoneVersion=Session.PhoneVersion,
             VersionText=ScipiaSession.CurrentVersion.ToString(3)
 
@@ -105,7 +106,8 @@ public partial class MainWindow : ILinkDesk
         {
 
             Name=State.Name,
-            Status=GetStatusName(State.Status),
+            Status=Session.GetStatusName(State),
+            IsRunning=Session.WorkedProject==State.Name,
             IsCompleted=State.Status==BuildStatus.Completed,
             IsLaunchable=Session.GetProgramPath(State) is not null,
             IsChanged=State.Status==BuildStatus.Completed&&State.Changes.Count>0,
@@ -156,7 +158,8 @@ public partial class MainWindow : ILinkDesk
 
             case LinkCommand.SEND:
                 SetBusyRefused();
-                Conversation.SetPhoneRequest(Command.GetValue("text"),Command.GetValue("mode"),Command.GetValue("title"),Command.GetValue("language"),Command.GetValue("kind")=="window");
+                Conversation.SetPhoneRequest(Command.GetValue("text"),Command.GetValue("mode"),Command.GetValue("title"),Command.GetValue("language"),Command.GetValue("kind")=="window",
+                    Command.Values.TryGetValue("topic",out string? Topic)?Topic:null);
                 return new LinkReply { Text="Demande envoyée." };
 
             case LinkCommand.ANSWER:
