@@ -61,10 +61,10 @@ public partial class ProjectBuilder
     }
     // Asks the user, and stops the project on a refusal.
 
-    private async Task<string?> GetCodeAsync(ProjectState State,string Request,double Temperature,CancellationToken Cancellation)
+    private async Task<string?> GetCodeAsync(ProjectState State,string Request,double Temperature,CancellationToken Cancellation,bool IsThinking=true)
     {
 
-        ChatRequest Chat=new ChatRequest { Temperature=Temperature };
+        ChatRequest Chat=new ChatRequest { Temperature=Temperature,IsThinking=IsThinking };
         Chat.Messages.Add(new ChatMessage("system",Prompts.GetFilePrompt(State.Language,State.HasWindow,State.Name)));
         Chat.Messages.Add(new ChatMessage("user",Request));
 

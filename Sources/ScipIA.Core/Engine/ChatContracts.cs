@@ -14,6 +14,9 @@ public class ChatRequest
     public double Temperature { get; set; }=0.3;
     public int MaxTokens { get; set; }=8192;
 
+    // False for a simple work, where thinking costs time without making the answer better
+    public bool IsThinking { get; set; }=true;
+
     // Optional JSON schema the answer must follow
     public string? Schema { get; set; }
 

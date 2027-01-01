@@ -121,6 +121,7 @@ public static class ChangeTests
         ScriptedEngine Engine=new ScriptedEngine(Lazy,GREETER,Bad,ENTRY.Replace("Greeter","Unknown")) { IsReviewing=true };
         ProjectState State=GetState();
         await new ProjectBuilder(Paths,Engine,new CountingApprover(),Line=>{}).SetProjectBuiltAsync(State,CancellationToken.None);
+        SetChecked(Engine.Requests.Count==4&&Engine.Requests[0].IsThinking&&!Engine.Requests[1].IsThinking&&Engine.Requests[2].IsThinking&&!Engine.Requests[3].IsThinking,"Reflexion demandee au mauvais moment");
         ProjectWorkspace Workspace=new ProjectWorkspace(Paths,"Demo");
         SetChecked(State.Status==BuildStatus.Completed,"Projet non termine : "+State.Report);
         SetChecked(!Workspace.GetText("Greeting/Greeter.cs")!.Contains("var "),"Relecture perdue");

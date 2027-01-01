@@ -8,7 +8,7 @@
     <ApplicationId>com.scipia.mobile</ApplicationId>
     <ApplicationTitle>ScipIA</ApplicationTitle>
     <ApplicationDisplayVersion>$(Version)</ApplicationDisplayVersion>
-    <ApplicationVersion>902</ApplicationVersion>
+    <ApplicationVersion>903</ApplicationVersion>
     <AndroidPackageFormat>apk</AndroidPackageFormat>
     <!-- The old camera interface is simple, needs no extra package and still works on every phone -->
     <NoWarn>$(NoWarn);CS0618;CA1422;XA4211;XA0141</NoWarn>

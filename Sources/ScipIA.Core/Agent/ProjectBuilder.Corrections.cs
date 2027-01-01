@@ -207,11 +207,12 @@ public partial class ProjectBuilder
             Progress("  Relecture de "+Target+", "+Problems.Count+" écart(s) avec tes règles");
             string? Code=null;
 
+            // Only the form changes and the result is compiled, so the model answers without thinking.
             // The block already compiles: a failure of the engine here must not stop the project
             try
             {
 
-                Code=await GetCodeAsync(State,Prompts.GetReviewRequest(Target,Before,Problems),0.2,Cancellation);
+                Code=await GetCodeAsync(State,Prompts.GetReviewRequest(Target,Before,Problems),0.2,Cancellation,false);
 
             }
             catch(Exception Error) when(Error is not OperationCanceledException)

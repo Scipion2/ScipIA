@@ -27,7 +27,7 @@ public static partial class Program
     }
     // Checks that the engine address must be local.
 
-    private static async Task<ChatResult> GetStreamedAnswerAsync(string Stream)
+    private static async Task<ChatResult> GetStreamedAnswerAsync(string Stream,bool IsThinking=true)
     {
 
         TcpListener Listener=new TcpListener(IPAddress.Loopback,0);
@@ -38,8 +38,20 @@ public static partial class Program
 
             using TcpClient Connection=await Listener.AcceptTcpClientAsync();
             NetworkStream Network=Connection.GetStream();
-            int Count=await Network.ReadAsync(new byte[65536]);
-            SetChecked(Count>0,"Requete vide");
+            byte[] Received=new byte[65536];
+            string Text="";
+
+            // The headers and the body can arrive in two parts
+            for(;!Text.Contains("return_progress");)
+            {
+
+                int Count=await Network.ReadAsync(Received);
+                SetChecked(Count>0,"Requete vide");
+                Text+=Encoding.UTF8.GetString(Received,0,Count);
+
+            }
+
+            SetChecked(Text.Contains("\"chat_template_kwargs\":{\"enable_thinking\":false}")!=IsThinking,"Reflexion mal demandee au moteur");
             await Network.WriteAsync(Encoding.UTF8.GetBytes("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n"+Stream));
 
         });
@@ -48,7 +60,7 @@ public static partial class Program
         {
 
             using ChatClient Client=new ChatClient(new Uri("http://127.0.0.1:"+Port+"/"),"key");
-            ChatRequest Request=new ChatRequest();
+            ChatRequest Request=new ChatRequest { IsThinking=IsThinking };
             Request.Messages.Add(new ChatMessage("user","Hi"));
 
             return await Client.GetAnswerAsync(Request,null,CancellationToken.None);
@@ -85,6 +97,8 @@ public static partial class Program
         ChatResult Late=await GetStreamedAnswerAsync("data: {\"choices\":[{\"delta\":{\"content\":\"Draft\\n</think>\\n\\nFinal\"}}]}\n\ndata: [DONE]\n\n");
         SetChecked(Late.Content=="Final","Fin de reflexion laissee dans la reponse : "+Late.Content);
         SetChecked(Result.ThoughtCount==7&&Result.TokenCount==9&&Result.ReadTokensPerSecond==50,"Comptes incorrects");
+        ChatResult Direct=await GetStreamedAnswerAsync("data: {\"choices\":[{\"delta\":{\"content\":\"Ok\"}}]}\n\ndata: [DONE]\n\n",false);
+        SetChecked(Direct.Content=="Ok"&&Direct.ThoughtCount==0,"Reponse sans reflexion mal lue");
 
     }
     // Checks that the thinking never reaches a file.
