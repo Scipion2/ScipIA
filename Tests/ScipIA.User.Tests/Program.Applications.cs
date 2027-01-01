@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using Avalonia.Controls;
 using ScipIA.Api;
 using ScipIA.Core.Agent;
+using ScipIA.Core.Compilers;
 using ScipIA.Core.Storage;
 using ScipIA.User.Desktop.Views;
 
@@ -19,6 +20,11 @@ public static partial class Program
     {
 
         string Folder=Path.Combine(Paths.Projects,"ProjetBuzzer");
+
+        // The two mistakes that blocked the real project
+        NamespaceIndex Names=NamespaceIndex.GetIndex(WindowFoundation.GetLibraryFolder(Paths));
+        SetChecked(string.Join(",",Names.GetExtensionNamespaces("SetTextAsync"))=="Avalonia.Input.Platform","Presse-papiers introuvable : "+string.Join(",",Names.GetExtensionNamespaces("SetTextAsync")));
+        SetChecked(Names.GetTypeNamespaces("RoutedEventHandler").Count==0&&string.Join(",",Names.GetTypeNamespaces("UserControl"))=="Avalonia.Controls","Types d'Avalonia mal lus");
         await Task.Delay(300);
         GetNamed<RadioButton>(Window,"BuildMode").IsChecked=true;
         GetNamed<ComboBox>(Window,"KindBox").SelectedIndex=0;

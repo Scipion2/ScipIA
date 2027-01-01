@@ -86,8 +86,7 @@ public partial class ProjectBuilder
                 continue;
 
             // A new launch gives a stuck block its full number of corrections again
-            State.Blocks[Block.Name].CorrectionCount=0;
-            State.Blocks[Block.Name].RepeatCount=0;
+            State.Blocks[Block.Name].SetCorrectionsReset();
 
             Progress("Bloc "+(Index+1)+"/"+State.Plan.Blocks.Count+" : "+Block.Name);
             ModelProfile? Usual=Engine.Model;

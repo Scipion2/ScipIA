@@ -1,4 +1,4 @@
-# ScipIA 0.9.1
+# ScipIA 0.9.2
 
 Assistant IA local : discussion, changement de modèle, création de projets C# et C par blocs.
 
@@ -51,7 +51,7 @@ Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée
 - L'installateur met l'ancienne version de côté et la remet en cas d'échec. Résultat dans Journaux/mise-a-jour.log.
 - Une mise à jour ne touche ni Projets, ni Modeles, ni Outils, ni Sources. Le code à jour est sur GitHub.
 - Téléphone : l'application compare sa version à celle du PC (Telephone/ScipIA.apk) et la reçoit par la liaison chiffrée. Android vérifie que la clé de signature est la même.
-- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.1 donne 901), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers.
+- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.2 donne 902), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers.
 
 ## Modèles proposés selon le PC
 

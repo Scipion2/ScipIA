@@ -17,8 +17,8 @@ public static partial class Program
     private static int RootCount;
 
     private const string PLAN="{\"Summary\":\"Greeter\",\"Blocks\":[{\"Name\":\"Greeting\",\"Purpose\":\"Text\",\"DependsOn\":[],\"Files\":[{\"Path\":\"Greeting/Greeter.cs\",\"Purpose\":\"Greeter.GetText\"}]},{\"Name\":\"Main\",\"Purpose\":\"Entry\",\"DependsOn\":[\"Greeting\"],\"Files\":[{\"Path\":\"Program.cs\",\"Purpose\":\"Entry point\"}]}]}";
-    private const string GREETER="```csharp\nusing System;\n\nnamespace Demo;\n\npublic static class Greeter\n{\n\n    public static string GetText()\n    {\n\n        return \"Bonjour\";\n\n    }\n\n}\n```";
-    private const string ENTRY="```csharp\nusing System;\nusing Demo;\n\nConsole.WriteLine(Greeter.GetText());\n```";
+    internal const string GREETER="```csharp\nusing System;\n\nnamespace Demo;\n\npublic static class Greeter\n{\n\n    public static string GetText()\n    {\n\n        return \"Bonjour\";\n\n    }\n\n}\n```";
+    internal const string ENTRY="```csharp\nusing System;\nusing Demo;\n\nConsole.WriteLine(Greeter.GetText());\n```";
     private const string BROKEN="```csharp\nusing System;\n\nConsole.WriteLine(Missing.GetText());\n```";
 
     public static async Task<int> Main()
@@ -44,6 +44,7 @@ public static partial class Program
         Tests.Add(("Reflexion separee du texte et comptee",SetThoughtTestedAsync));
         Tests.Add(("Etat visible : travail, attente, silence, fin",SetActivityTestedAsync));
         Tests.Add(("Moteur en panne relance",SetEngineFailureTestedAsync));
+        Tests.Add(("Carte graphique qui refuse : seconde tentative prudente",SetCardRefusalTestedAsync));
         Tests.Add(("Bloc coince : modele puissant sur accord",SetEscalationTestedAsync));
         Tests.Add(("Bloc coince : refus respecte",SetEscalationRefusedTestedAsync));
         Tests.Add(("Ancien catalogue toujours lisible",SetOldCatalogTestedAsync));
@@ -59,6 +60,9 @@ public static partial class Program
         Tests.Add(("Reponse coupee redemandee",SetTruncatedTestedAsync));
         Tests.Add(("Mise en forme : regles appliquees, sens du code garde",ChangeTests.SetTidyTestedAsync));
         Tests.Add(("Relecture : code conforme garde seulement s'il compile",ChangeTests.SetReviewTestedAsync));
+        Tests.Add(("Noms inconnus : using ajoute, aide donnee",NameTests.SetNamesTestedAsync));
+        Tests.Add(("Using oublie : aucun appel au modele",NameTests.SetUsingProjectTestedAsync));
+        Tests.Add(("Fichier occupe un instant : le projet continue",NameTests.SetSharedFileTestedAsync));
         Tests.Add(("Retouche : faite, annulee, refusee, ratee, coupee",ChangeTests.SetChangeTestedAsync));
         Tests.Add(("Retouche : reponses dangereuses refusees",ChangeTests.SetChangePlanTestedAsync));
         Tests.Add(("Mise a jour : signature et numeros",UpdateTests.SetSignatureTestedAsync));
@@ -119,7 +123,7 @@ public static partial class Program
 
     //[Section Helpers]
 
-    private static void SetChecked(bool IsTrue,string Message)
+    internal static void SetChecked(bool IsTrue,string Message)
     {
 
         if(!IsTrue)
@@ -149,7 +153,7 @@ public static partial class Program
     }
     // Fails the test when an action is not refused.
 
-    private static AppPaths GetPaths()
+    internal static AppPaths GetPaths()
     {
 
         RootCount++;
@@ -159,7 +163,7 @@ public static partial class Program
     }
     // Returns a fresh ScipIA folder in the temporary folder of the system.
 
-    private static ProjectState GetState()
+    internal static ProjectState GetState()
     {
 
         return new ProjectState { Name="Demo",Language=ProjectLanguage.CSharp,Plan=System.Text.Json.JsonSerializer.Deserialize<ProjectPlan>(PLAN)! };

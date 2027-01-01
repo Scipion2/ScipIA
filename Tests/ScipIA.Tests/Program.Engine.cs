@@ -197,4 +197,68 @@ public static partial class Program
     }
     // Checks that an interrupted answer is never used.
 
+    private static async Task SetCardRefusalTestedAsync()
+    {
+
+        if(OperatingSystem.IsWindows())
+            throw new PlatformNotSupportedException("faux moteur propre a Linux");
+
+        AppPaths Paths=GetPaths();
+        string CallsPath=Path.Combine(Paths.Logs,"calls.txt");
+        string ServerPath=Path.Combine(Paths.Tools,"llama-server");
+        ModelProfile Profile=new ModelProfile { Id="demo",DisplayName="Demo",FilePattern="demo",LoadMode="none" };
+
+        // This false engine notes how it is started, then fails like the graphics card does
+        File.WriteAllText(Path.Combine(Paths.Models,"demo.gguf"),"x");
+        File.WriteAllText(ServerPath,"#!/bin/sh\necho \"$CUDA_MODULE_LOADING $*\" | tr '\\n' ' ' >> '"+CallsPath+"'\necho >> '"+CallsPath+"'\necho 'E CUDA error: shared object initialization failed' >&2\nexit 1\n");
+        File.SetUnixFileMode(ServerPath,UnixFileMode.UserRead|UnixFileMode.UserWrite|UnixFileMode.UserExecute);
+
+        await using LlamaServerEngine Engine=new LlamaServerEngine(Paths,new ModelCatalog(Paths));
+        ChatRequest Request=new ChatRequest();
+        Request.Messages.Add(new ChatMessage("user","Hi"));
+        await Engine.SetModelAsync(Profile,CancellationToken.None);
+
+        string Message=await GetFailureAsync(Engine,Request);
+        string[] Calls=File.ReadAllLines(CallsPath);
+        SetChecked(Calls.Length==2,"Tentatives : "+Calls.Length);
+        SetChecked(Calls[0].StartsWith(" ")&&Calls[0].Contains("--load-mode none"),"Premiere tentative modifiee : "+Calls[0]);
+        SetChecked(Calls[1].StartsWith("EAGER ")&&Calls[1].Contains("--load-mode auto"),"Seconde tentative : "+Calls[1]);
+        SetChecked(Message.Contains("carte graphique"),"Cause absente du message : "+Message);
+        SetChecked(File.ReadAllLines(Path.Combine(Paths.Logs,"moteur-demo.log")).Length==2,"Journal du premier echec perdu");
+
+        await GetFailureAsync(Engine,Request);
+        Calls=File.ReadAllLines(CallsPath);
+        SetChecked(Calls.Length==3&&Calls[2].StartsWith("EAGER "),"Mode prudent oublie");
+
+        // Any other failure must not be tried twice
+        File.WriteAllText(ServerPath,File.ReadAllText(ServerPath).Replace("shared object initialization failed","other"));
+        await using LlamaServerEngine Other=new LlamaServerEngine(Paths,new ModelCatalog(Paths));
+        await Other.SetModelAsync(Profile,CancellationToken.None);
+        Message=await GetFailureAsync(Other,Request);
+        SetChecked(File.ReadAllLines(CallsPath).Length==4&&!Message.Contains("carte graphique"),"Autre panne mal traitee : "+Message);
+
+    }
+    // Checks that a refusal of the card gives one more careful start, and only one.
+
+    private static async Task<string> GetFailureAsync(LlamaServerEngine Engine,ChatRequest Request)
+    {
+
+        try
+        {
+
+            await Engine.GetAnswerAsync(Request,null,CancellationToken.None);
+
+        }
+        catch(InvalidOperationException Error)
+        {
+
+            return Error.Message;
+
+        }
+
+        throw new InvalidOperationException("Le faux moteur aurait dû échouer");
+
+    }
+    // Returns the message shown when the engine cannot start.
+
 }

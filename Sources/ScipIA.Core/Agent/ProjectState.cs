@@ -27,8 +27,21 @@ public class BlockState
     public int RepeatCount { get; set; }
     public string LastSignature { get; set; }="";
 
+    // Failures already seen with the current model, to notice that two mistakes take turns
+    public List<string> KnownSignatures { get; set; }=new List<string>();
+
     // The form of the code is corrected once per block
     public bool IsReviewed { get; set; }
+
+    public void SetCorrectionsReset()
+    {
+
+        CorrectionCount=0;
+        RepeatCount=0;
+        KnownSignatures.Clear();
+
+    }
+    // Gives the block its full number of corrections again.
 
 }
 

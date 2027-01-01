@@ -60,6 +60,9 @@ public static class Prompts
         +"- A view is a class that inherits UserControl and sets Content in its constructor. Keep the controls that change in private fields.\n"
         +"- Colors, texts, buttons and cards come from AppStyle, never from a color written in the code.\n"
         +"- Events: Save.Click+=(Sender,Event)=>SetSaved(); A TextBox uses PlaceholderText. A ComboBox or ListBox uses ItemsSource and SelectedItem.\n"
+        +"- A parameter that receives a click is an Action or an EventHandler<RoutedEventArgs>. RoutedEventHandler does not exist.\n"
+        +"- Clipboard: in an async function, TopLevel? Top=TopLevel.GetTopLevel(this); if(Top?.Clipboard is not null) await "
+        +"Top.Clipboard.SetTextAsync(Text); with using Avalonia.Input.Platform.\n"
         +"- Use DispatcherTimer for a timer, and Dispatcher.UIThread.Post to change the window from another thread. Never block the interface.\n"
         +"- There is no MessageBox: show messages in a TextBlock of the window. An expected error is shown to the user and never closes the window.\n"
         +"- The window stays usable when it is resized: use Grid and ScrollViewer, not Canvas with fixed positions.";
@@ -143,7 +146,7 @@ public static class Prompts
     }
     // Returns the request of one file, with only the context it needs.
 
-    public static string GetFixRequest(string FilePath,string? Content,List<CompileError> Errors,string Output)
+    public static string GetFixRequest(string FilePath,string? Content,List<CompileError> Errors,string Output,List<string> Hints)
     {
 
         StringBuilder Text=new StringBuilder();
@@ -161,6 +164,9 @@ public static class Prompts
 
         if(Errors.Count==0)
             Text.AppendLine(Output.Length>3000?Output.Substring(Output.Length-3000):Output);
+
+        if(Hints.Count>0)
+            Text.AppendLine("Checked facts about these errors, follow them:\n- "+string.Join("\n- ",Hints));
 
         Text.AppendLine("Return the complete corrected file "+FilePath+".");
 
