@@ -21,6 +21,9 @@ public interface ICompiler
     // File holding the program entry point
     string EntryFile { get; }
 
+    // Names of the libraries used to solve the unknown ones, null when the language has no such help
+    NamespaceIndex? Names { get; }
+
     // Compiles the whole project folder
     Task<CompileResult> GetResultAsync(ProjectWorkspace Workspace,CancellationToken Cancellation);
 

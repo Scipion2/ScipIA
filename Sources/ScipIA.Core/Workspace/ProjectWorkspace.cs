@@ -178,7 +178,7 @@ public class ProjectWorkspace
 
             string BackupPath=Path.Combine(Paths.Backups,Name,Normalized+"."+DateTime.UtcNow.ToString("yyyyMMdd_HHmmss_fffffff"));
             Directory.CreateDirectory(Path.GetDirectoryName(BackupPath)!);
-            File.Copy(FullPath,BackupPath);
+            SafeFile.SetDone(FullPath,()=>File.Copy(FullPath,BackupPath,true));
             SetOldBackupsDeleted(Normalized);
 
         }
@@ -186,7 +186,7 @@ public class ProjectWorkspace
         lock(FILE_LOCK)
         {
 
-            File.WriteAllText(FullPath,Content);
+            SafeFile.SetDone(FullPath,()=>File.WriteAllText(FullPath,Content));
 
         }
 

@@ -27,8 +27,7 @@ public partial class ProjectBuilder
         State.Status=BuildStatus.Running;
         State.Report="";
         Current.IsDone=false;
-        Current.CorrectionCount=0;
-        Current.RepeatCount=0;
+        Current.SetCorrectionsReset();
         SetSaved(State);
 
         Progress("Correction de "+Target+" après un arrêt du programme");
@@ -104,24 +103,38 @@ public partial class ProjectBuilder
 
             }
 
-            string Signature=Result.GetSignature();
-            Current.RepeatCount=Signature==Current.LastSignature?Current.RepeatCount+1:0;
-            Current.LastSignature=Signature;
+            SetErrorShown(Result);
 
-            // Four identical failures, or the end of the corrections: a better model may see the mistake
-            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)
-                    &&await SetStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
+            // A missing using is added at once: a model needs several minutes for it, and often fails
+            List<string> Added=Compiler.Names is null?new List<string>():NameHelper.SetUsingsAdded(Workspace,Result,Compiler.Names,Current.Approved!);
+
+            if(Added.Count>0)
             {
 
-                Current.CorrectionCount=0;
-                Current.RepeatCount=0;
+                Progress("  Ajouté par ScipIA : "+string.Join(", ",Added));
+                continue;
 
             }
+
+            string Signature=Result.GetSignature();
+
+            // The same failure can come back after another one, which is also a way of going round in circles
+            if(Current.KnownSignatures.Contains(Signature))
+                Current.RepeatCount++;
+            else
+                Current.KnownSignatures.Add(Signature);
+
+            Current.LastSignature=Signature;
+
+            // Three failures already seen, or the end of the corrections: a better model may see the mistake
+            if((Current.RepeatCount>=3||Current.CorrectionCount>=MaxCorrections)
+                    &&await SetStrongerUsedAsync("Le bloc "+Block.Name+" ne compile pas après "+Current.CorrectionCount+" corrections.",Cancellation))
+                Current.SetCorrectionsReset();
 
             if(Current.CorrectionCount>=MaxCorrections)
             {
 
-                SetBlocked(State,"Bloc "+Block.Name+" : toujours en erreur après "+Current.CorrectionCount+" corrections.\n"+Prompts.GetFixRequest(Block.Name,"",Result.Errors,Result.Output));
+                SetBlocked(State,"Bloc "+Block.Name+" : toujours en erreur après "+Current.CorrectionCount+" corrections.\n"+Prompts.GetFixRequest(Block.Name,"",Result.Errors,Result.Output,new List<string>()));
                 return;
 
             }
@@ -145,10 +158,12 @@ public partial class ProjectBuilder
 
             }
 
-            // The same failure twice in a row means the current idea does not work
+            List<string> Hints=Compiler.Names is null?new List<string>():NameHelper.GetHints(Result.Errors,Compiler.Names);
+
+            // Two failures already seen mean the current idea does not work
             bool IsStuck=Current.RepeatCount>=2;
             string Context=GetContracts(State,Block,Workspace)+"\n"
-                +Prompts.GetFixRequest(Target,IsStuck?null:Workspace.GetText(Target),Result.Errors,Result.Output)+"\nPurpose of the file: "
+                +Prompts.GetFixRequest(Target,IsStuck?null:Workspace.GetText(Target),Result.Errors,Result.Output,Hints)+"\nPurpose of the file: "
                 +GetPurpose(State.Plan,Target);
             string? Code=await GetCodeAsync(State,Context,IsStuck?0.8:0.2,Cancellation);
 
@@ -161,6 +176,20 @@ public partial class ProjectBuilder
 
     }
     // Compiles and corrects a block until it works, or until the limit is reached.
+
+    private void SetErrorShown(CompileResult Result)
+    {
+
+        if(Result.Errors.Count==0)
+            return;
+
+        CompileError First=Result.Errors[0];
+        string Message=First.Message.Length>160?First.Message.Substring(0,160)+"...":First.Message;
+
+        Progress("  Erreur"+(Result.Errors.Count>1?" (1 sur "+Result.Errors.Count+")":"")+" : "+First.File+" ligne "+First.Line+", "+First.Code+" "+Message);
+
+    }
+    // Writes the first error in the log, so a failure can be understood afterwards.
 
     private async Task SetReviewedAsync(ProjectState State,PlannedBlock Block,BlockState Current,ProjectWorkspace Workspace,ICompiler Compiler,CancellationToken Cancellation)
     {
