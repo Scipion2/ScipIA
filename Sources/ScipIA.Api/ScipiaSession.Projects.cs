@@ -88,14 +88,27 @@ public partial class ScipiaSession
 
         }) { MaxCorrections=Settings.MaxCorrections,Stronger=GetStrongerModel() };
 
-        await GetTrackedAsync(Title,async ()=>
+        WorkedProject=State.Name;
+
+        try
         {
 
-            await Work(Builder);
+            await GetTrackedAsync(Title,async ()=>
+            {
 
-            return State;
+                await Work(Builder);
 
-        },GetEndText);
+                return State;
+
+            },GetEndText);
+
+        }
+        finally
+        {
+
+            WorkedProject="";
+
+        }
 
         if(State.Status!=BuildStatus.Completed)
             Activity.SetState(State.Status==BuildStatus.Refused?ActivityState.Stopped:ActivityState.Failed,"Projet "+State.Name+" arrêté. "+State.Report.Split('\n')[0]);
@@ -121,23 +134,25 @@ public partial class ScipiaSession
 
         Activity.SetJournal(GetJournalPath(State.Name));
 
-        return GetTrackedAsync("Étude de la retouche de "+State.Name,()=>new ChangeBuilder(Engine,Paths).GetPlanAsync(State,Request,Cancellation),Result=>null);
+        return GetTrackedAsync("Étude de la retouche de "+State.Name,()=>new ChangeBuilder(Engine,Paths).GetPlanAsync(State,Request,GetChangeMemory(State.Name),Cancellation),Result=>null);
 
     }
     // Asks the model which files a change concerns. Nothing is written.
 
-    public Task SetProjectChangedAsync(ProjectState State,string Request,ChangePlan Plan,ProjectStyle? Style,IBatchApprover Approver,Action<string> Progress,CancellationToken Cancellation)
+    public async Task SetProjectChangedAsync(ProjectState State,string Request,ChangePlan Plan,ProjectStyle? Style,IBatchApprover Approver,Action<string> Progress,CancellationToken Cancellation)
     {
 
-        return SetWorkedAsync(State,"Retouche de "+State.Name,Approver,Progress,Builder=>Builder.SetChangedAsync(State,Request,Plan,Style,Cancellation));
+        await SetWorkedAsync(State,"Retouche de "+State.Name,Approver,Progress,Builder=>Builder.SetChangedAsync(State,Request,Plan,Style,Cancellation));
+        Memories.SetExchangeAdded(State.Name,"(Retoucher) "+Request,State.Report==""?"Retouche faite : "+Plan.Summary:"Retouche demandée, résultat : "+State.Report);
 
     }
     // Changes a finished project.
 
-    public Task SetLastChangeUndoneAsync(ProjectState State,IBatchApprover Approver,Action<string> Progress,CancellationToken Cancellation)
+    public async Task SetLastChangeUndoneAsync(ProjectState State,IBatchApprover Approver,Action<string> Progress,CancellationToken Cancellation)
     {
 
-        return SetWorkedAsync(State,"Annulation de la retouche de "+State.Name,Approver,Progress,Builder=>Builder.SetLastChangeUndoneAsync(State,Cancellation));
+        await SetWorkedAsync(State,"Annulation de la retouche de "+State.Name,Approver,Progress,Builder=>Builder.SetLastChangeUndoneAsync(State,Cancellation));
+        Memories.SetExchangeAdded(State.Name,"(Annuler la dernière retouche)",State.Report);
 
     }
     // Comes back to the version from before the last change.

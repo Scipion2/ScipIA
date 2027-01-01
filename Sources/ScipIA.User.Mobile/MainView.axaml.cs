@@ -358,7 +358,8 @@ public partial class MainView : UserControl
 
         SetFollowShown(State,IsConnected,Late);
         SetMessagesShown(Client!.Messages);
-        SetProjectsShown(State.Projects);
+        SetProjectsShown(State.Projects,State.IsBusy);
+        SetTopicShown(State.Topic);
         SetMoreShown(State,IsConnected,Late);
 
     }

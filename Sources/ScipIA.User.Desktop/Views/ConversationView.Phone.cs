@@ -18,7 +18,7 @@ public partial class ConversationView
     private const int MAX_RECORDS=60;
     private const int MAX_RECORD_LENGTH=20000;
 
-    public void SetPhoneRequest(string Text,string Mode,string Title,string LanguageName,bool HasWindow)
+    public void SetPhoneRequest(string Text,string Mode,string Title,string LanguageName,bool HasWindow,string? Topic)
     {
 
         if(Text.Trim()=="")
@@ -44,6 +44,10 @@ public partial class ConversationView
 
         if(Session!.Model is null)
             throw new InvalidOperationException("Aucun modèle n'est choisi.");
+
+        // Missing when the phone has an older version: the project chosen on the computer stays
+        if(Topic is not null&&Mode=="talk")
+            SetTopic(Topic);
 
         _=SetRequestDoneAsync(Text.Trim(),Mode=="talk",Mode=="build",Title.Trim(),LanguageName=="C"?ProjectLanguage.C:ProjectLanguage.CSharp,HasWindow&&LanguageName!="C");
 

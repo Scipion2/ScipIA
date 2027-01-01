@@ -58,8 +58,8 @@ public partial class MainView
             QuestionText.Text=Question.Text;
             QuestionDetail.Text=Question.Detail;
             QuestionFrame.IsVisible=Question.Detail!="";
-            AcceptButton.Content=Question.AcceptText;
-            RefuseButton.Content=Question.RefuseText;
+            AcceptLabel.Text=Question.AcceptText==""?"Accepter":Question.AcceptText;
+            RefuseLabel.Text=Question.RefuseText==""?"Refuser":Question.RefuseText;
             SetChoicesShown(Question);
 
         }

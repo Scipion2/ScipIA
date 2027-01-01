@@ -52,6 +52,10 @@ public static partial class Program
         await Phone.GetReplyAsync(LinkCommand.SEND,("text","Et en C ?"),("mode","talk"));
         await SetWaitedAsync(()=>Phone.Messages[^1].Kind=="answer","reponse sur le telephone");
 
+        // The phone did not name a project: the one just built is followed, and the exchange is remembered
+        SetChecked(Session.GetMemory("Demo").Exchanges.Count==1&&Phone.State!.Topic=="Demo","Projet non suivi par la discussion");
+        SetChecked(GetButton(Window,"Retoucher Demo avec cet échange") is not null,"Passage a la retouche absent");
+
         // A whole project, driven and approved from the phone only
         await SetFailedAsync(()=>Phone.GetReplyAsync(LinkCommand.SEND,("text","x"),("mode","build"),("title","2048")),"Nom impossible accepte");
         await Phone.GetReplyAsync(LinkCommand.SEND,("text","Un programme qui dit bonjour"),("mode","build"),("title","Projet téléphone"),("language","C#"));

@@ -18,26 +18,31 @@ public partial class MainView
     // Project selected for a change
     private string? ChangedName;
 
-    private void SetProjectsShown(List<LinkProject> Projects)
+    private const string GENERAL_TOPIC="Discussion générale, sans projet";
+    private string? ShownTopic;
+
+    private void SetProjectsShown(List<LinkProject> Projects,bool IsBusy)
     {
 
-        string Signature="";
+        string Signature=IsBusy+"|";
 
         for(int Index=0;Index<Projects.Count;Index++)
-            Signature+=Projects[Index].Name+Projects[Index].Status+Projects[Index].DoneCount+Projects[Index].IsLaunchable+Projects[Index].IsChanged+"/"+Projects[Index].Files.Count+"|";
+            Signature+=Projects[Index].Name+Projects[Index].Status+Projects[Index].DoneCount+Projects[Index].IsLaunchable
+                +Projects[Index].IsChanged+Projects[Index].IsRunning+"/"+Projects[Index].Files.Count+"|";
 
         if(Signature==ShownProjects&&ProjectList.Children.Count>0)
             return;
 
         ShownProjects=Signature;
         SetChangeListShown(Projects);
+        SetTopicsShown(Projects);
         ProjectList.Children.Clear();
 
         if(Projects.Count==0)
             ProjectList.Children.Add(new TextBlock { Text="Aucun projet pour le moment." });
 
         for(int Index=0;Index<Projects.Count;Index++)
-            ProjectList.Children.Add(GetProjectView(Projects[Index]));
+            ProjectList.Children.Add(GetProjectView(Projects[Index],IsBusy));
 
     }
     // Lists the projects again after a change.
@@ -62,14 +67,62 @@ public partial class MainView
     }
     // Lists the projects that can be changed, keeping the selected one.
 
-    private Control GetProjectView(LinkProject Project)
+    private void SetTopicsShown(List<LinkProject> Projects)
+    {
+
+        string Topic=GetTopic();
+        TopicBox.Items.Clear();
+        TopicBox.Items.Add(GENERAL_TOPIC);
+
+        for(int Index=0;Index<Projects.Count;Index++)
+            TopicBox.Items.Add(Projects[Index].Name);
+
+        TopicBox.SelectedItem=Topic!=""&&TopicBox.Items.Contains(Topic)?Topic:GENERAL_TOPIC;
+        ShownTopic=null;
+
+    }
+    // Lists the projects that can be talked about.
+
+    private void SetTopicShown(string Topic)
+    {
+
+        // Only a change made on the computer moves the choice, never the clock
+        if(Topic==ShownTopic)
+            return;
+
+        ShownTopic=Topic;
+        TopicBox.SelectedItem=Topic!=""&&TopicBox.Items.Contains(Topic)?Topic:GENERAL_TOPIC;
+
+    }
+    // Follows the project chosen on the computer.
+
+    private string GetTopic()
+    {
+
+        return TopicBox.SelectedItem is string Name&&Name!=GENERAL_TOPIC?Name:"";
+
+    }
+    // Returns the project of the discussion, empty for none.
+
+    private Control GetProjectView(LinkProject Project,bool IsBusy)
     {
 
         StackPanel Content=new StackPanel { Spacing=10 };
         Content.Children.Add(new TextBlock { Text=Project.Name,FontSize=18,FontWeight=FontWeight.Bold,TextWrapping=TextWrapping.Wrap });
         Content.Children.Add(new TextBlock { Text=Project.Status+", "+Project.DoneCount+" bloc(s) sur "+Project.BlockCount,TextWrapping=TextWrapping.Wrap });
 
-        if(!Project.IsCompleted)
+        if(IsBusy)
+            Content.Children.Add(new TextBlock
+            {
+
+                Text=Project.IsRunning?"ScipIA travaille dessus en ce moment.":"Actions disponibles à la fin du travail en cours.",
+                TextWrapping=TextWrapping.Wrap,
+                Foreground=GetBrush("Muted")
+
+            });
+
+        // Nothing can start during another work, and a running project has nothing to resume
+        if(!IsBusy&&!Project.IsCompleted&&!Project.IsRunning)
         {
 
             Button Resume=new Button { Content="Reprendre",HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };
@@ -79,7 +132,7 @@ public partial class MainView
 
         }
 
-        if(Project.IsLaunchable)
+        if(!IsBusy&&Project.IsLaunchable)
         {
 
             Button Launch=new Button { Content="Lancer sur le PC",HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };
@@ -96,7 +149,7 @@ public partial class MainView
 
         }
 
-        if(Project.IsCompleted)
+        if(!IsBusy&&Project.IsCompleted)
         {
 
             Button Change=new Button { Content="Retoucher",HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };
@@ -113,7 +166,7 @@ public partial class MainView
 
         }
 
-        if(Project.IsChanged)
+        if(!IsBusy&&Project.IsChanged)
         {
 
             Button Undo=new Button { Content="Annuler la dernière retouche",HorizontalAlignment=Avalonia.Layout.HorizontalAlignment.Stretch };

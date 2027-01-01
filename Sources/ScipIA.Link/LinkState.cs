@@ -51,6 +51,9 @@ public class LinkProject
     public string Name { get; set; }="";
     public string Status { get; set; }="";
     public bool IsCompleted { get; set; }
+
+    // True while ScipIA works on it: there is nothing to resume
+    public bool IsRunning { get; set; }
     public bool IsLaunchable { get; set; }
 
     // True when the last change can be undone
@@ -102,6 +105,9 @@ public class LinkState
     public string SpeedText { get; set; }="";
 
     public long MessageCount { get; set; }
+
+    // Project followed by the conversation, empty for none
+    public string Topic { get; set; }="";
 
     // Version of the application kept on the computer, 0 when it has none
     public int PhoneVersion { get; set; }

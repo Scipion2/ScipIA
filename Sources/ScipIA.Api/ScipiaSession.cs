@@ -7,6 +7,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using ScipIA.Core.Agent;
 using ScipIA.Core.Engine;
+using ScipIA.Core.Memory;
 using ScipIA.Core.Network;
 using ScipIA.Core.Platform;
 using ScipIA.Core.Storage;
@@ -16,14 +17,10 @@ namespace ScipIA.Api;
 public partial class ScipiaSession : IAsyncDisposable
 {
 
-    // About three characters per token, half of the context is kept for the answer
-    private const double HISTORY_CHARACTERS_PER_TOKEN=1.5;
-
     private readonly AppPaths Paths;
     private readonly IChatEngine Engine;
     private readonly string SettingsPath;
     private readonly ProjectRunner Runner;
-    private readonly List<ChatMessage> History=new List<ChatMessage>();
 
     // Held open while the session lives, null for the tests
     private FileStream? SessionGuard { get; init; }
@@ -47,6 +44,7 @@ public partial class ScipiaSession : IAsyncDisposable
         this.Catalog=Catalog;
         this.Engine=Engine;
         Runner=new ProjectRunner(Paths);
+        Memories=new MemoryStore(Paths);
         Engine.ActivityChanged+=Activity.SetSign;
         SettingsPath=Path.Combine(Paths.Logs,"parametres.json");
         Settings=JsonStore.GetValue<AppSettings>(SettingsPath)??new AppSettings();
@@ -171,68 +169,6 @@ public partial class ScipiaSession : IAsyncDisposable
 
     }
     // Returns a better installed model for code, or null when the best one is already used.
-
-    //[Section Conversation]
-
-    public async Task<ChatResult> GetReplyAsync(string Text,Action<string>? TokenReceived,CancellationToken Cancellation)
-    {
-
-        ChatMessage Question=new ChatMessage("user",Text);
-        ChatRequest Request=new ChatRequest { Temperature=0.6,MaxTokens=GetContextSize()/2 };
-        Request.Messages.Add(new ChatMessage("system",Prompts.CHAT));
-        Request.Messages.AddRange(GetRecentHistory(Text.Length));
-        Request.Messages.Add(Question);
-
-        ChatResult Answer=await GetTrackedAsync("Réponse à ta question",()=>Engine.GetAnswerAsync(Request,TokenReceived,Cancellation),Result=>"Réponse donnée");
-
-        // Saved only now, so a cancelled answer leaves the conversation clean
-        History.Add(Question);
-        History.Add(new ChatMessage("assistant",Answer.Content));
-
-        return Answer;
-
-    }
-    // Answers a message with the current model and the recent conversation.
-
-    private int GetContextSize()
-    {
-
-        return Model?.ContextSize??8192;
-
-    }
-    // Returns the memory of the current model, in tokens.
-
-    private List<ChatMessage> GetRecentHistory(int UsedCharacters)
-    {
-
-        int Limit=(int)(GetContextSize()*HISTORY_CHARACTERS_PER_TOKEN)-UsedCharacters;
-        int Start=History.Count;
-
-        // Question and answer are kept or dropped together
-        for(int Index=History.Count-2;Index>=0;Index-=2)
-        {
-
-            Limit-=History[Index].Content.Length+History[Index+1].Content.Length;
-
-            if(Limit<0)
-                break;
-
-            Start=Index;
-
-        }
-
-        return History.GetRange(Start,History.Count-Start);
-
-    }
-    // Returns the latest exchanges that fit in the memory of the model.
-
-    public void SetConversationCleared()
-    {
-
-        History.Clear();
-
-    }
-    // Starts a new conversation.
 
     //[Section Activity]
 

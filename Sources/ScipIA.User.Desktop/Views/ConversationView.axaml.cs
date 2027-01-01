@@ -45,6 +45,7 @@ public partial class ConversationView : UserControl,IBatchApprover
         DesignMode.IsCheckedChanged+=(Sender,Event)=>SetModeShown();
         BuildMode.IsCheckedChanged+=(Sender,Event)=>SetModeShown();
         ChangeMode.IsCheckedChanged+=(Sender,Event)=>SetModeShown();
+        TopicBox.SelectionChanged+=(Sender,Event)=>SetTopicChosen();
         LanguageBox.SelectionChanged+=(Sender,Event)=>SetKindAllowed();
         SendButton.Click+=async (Sender,Event)=>await SetRequestSentAsync();
         StopButton.Click+=(Sender,Event)=>SetStopped();
@@ -72,10 +73,11 @@ public partial class ConversationView : UserControl,IBatchApprover
         bool IsChanging=ChangeMode.IsChecked==true;
         ProjectFields.IsVisible=!IsTalking&&!IsChanging;
         ChangeBox.IsVisible=IsChanging;
+        TopicBox.IsVisible=IsTalking;
         ModeText.Text=IsChanging
             ?"Modifie un projet terminé : un bouton, une couleur, une fonction. Tu pourras annuler."
             :IsTalking
-            ?"Répond sans toucher aux fichiers. Entrée pour envoyer, Maj+Entrée pour aller à la ligne."
+            ?"Répond sans toucher aux fichiers, en connaissant le projet choisi. Entrée pour envoyer, Maj+Entrée pour aller à la ligne."
             :DesignMode.IsChecked==true
             ?"Propose un plan en blocs et te laisse le valider. Rien n'est écrit."
             :"Prépare le plan, puis te demande un accord avant chaque bloc.";
@@ -218,6 +220,8 @@ public partial class ConversationView : UserControl,IBatchApprover
         SelectableTextBlock Live=new SelectableTextBlock { Text="ScipIA réfléchit...",TextWrapping=TextWrapping.Wrap };
         StringBuilder Received=new StringBuilder();
         bool IsDrawingAsked=false;
+        string Topic=Session!.GetTopic(Text,GetTopic());
+        SetTopic(Topic);
 
         Messages.Children.Add(Live);
         SetScrolledToEnd();
@@ -259,10 +263,8 @@ public partial class ConversationView : UserControl,IBatchApprover
         }
         // Draws what has been received so far.
 
-        try
+        void SetAnswerShown(ChatResult Answer)
         {
-
-            ChatResult Answer=await Session!.GetReplyAsync(Text,SetReceived,Cancellation);
 
             Messages.Children.Remove(Live);
             Messages.Children.Add(GetAnswerView(Answer.Content));
@@ -271,7 +273,16 @@ public partial class ConversationView : UserControl,IBatchApprover
             if(Answer.IsTruncated)
                 SetNotice("Réponse coupée : la limite du modèle est atteinte.");
 
+            SetChangeOffered(Topic);
             SetScrolledToEnd();
+
+        }
+        // Formats the finished answer, before the memory is updated.
+
+        try
+        {
+
+            await Session!.GetReplyAsync(Text,SetReceived,Cancellation,Topic,SetAnswerShown);
 
         }
         catch

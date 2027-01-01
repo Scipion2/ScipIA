@@ -68,8 +68,12 @@
                 </Border>
                 <StackPanel x:Name="ChoiceList" Spacing="14" IsVisible="False" />
                 <TextBox x:Name="WishBox" MinHeight="48" CornerRadius="8" PlaceholderText="Le style que tu imagines" TextWrapping="Wrap" VerticalContentAlignment="Center" IsVisible="False" />
-                <Button x:Name="AcceptButton" Classes="accent" HorizontalAlignment="Stretch" MinHeight="54" />
-                <Button x:Name="RefuseButton" Classes="Plain" HorizontalAlignment="Stretch" MinHeight="54" />
+                <Button x:Name="AcceptButton" Classes="accent" HorizontalAlignment="Stretch" MinHeight="54">
+                  <TextBlock x:Name="AcceptLabel" Foreground="White" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
+                <Button x:Name="RefuseButton" Classes="Plain" HorizontalAlignment="Stretch" MinHeight="54">
+                  <TextBlock x:Name="RefuseLabel" Foreground="{StaticResource Ink}" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" />
+                </Button>
               </StackPanel>
             </Border>
             <StackPanel Spacing="6">
@@ -108,6 +112,7 @@
                 <RadioButton x:Name="ChangeMode" GroupName="Mode" Content="Retoucher" />
               </WrapPanel>
               <ComboBox x:Name="ChangeBox" MinHeight="48" CornerRadius="8" HorizontalAlignment="Stretch" PlaceholderText="Choisis un projet terminé" IsVisible="False" />
+              <ComboBox x:Name="TopicBox" MinHeight="48" CornerRadius="8" HorizontalAlignment="Stretch" />
               <Grid x:Name="ProjectFields" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" IsVisible="False">
                 <TextBox x:Name="TitleBox" MinHeight="48" CornerRadius="8" PlaceholderText="Nom du projet" MaxLength="60" VerticalContentAlignment="Center" />
                 <ComboBox x:Name="LanguageBox" Grid.Column="1" Margin="8,0,0,0" MinHeight="48" MinWidth="84" CornerRadius="8" SelectedIndex="0">

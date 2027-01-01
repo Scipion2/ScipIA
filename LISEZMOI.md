@@ -1,4 +1,4 @@
-# ScipIA 0.9.4
+# ScipIA 0.9.5
 
 Assistant IA local : discussion, changement de modèle, création de projets C# et C par blocs.
 
@@ -11,7 +11,7 @@ Assistant IA local : discussion, changement de modèle, création de projets C# 
 | Modeles | Fichiers .gguf et catalogue.json |
 | Outils | llama.cpp, compilateur C et SDK .NET, chacun dans son sous-dossier |
 | Projets | Seul dossier où l'agent écrit |
-| Journaux | projet-NOM.log (étapes datées), moteur-MODELE.log, progression, sauvegardes (20 dernières versions de chaque fichier, et une copie complète avant chaque retouche), paramètres |
+| Journaux | projet-NOM.log (étapes datées), Memoires (échanges par projet), moteur-MODELE.log, progression, sauvegardes (20 dernières versions de chaque fichier, et une copie complète avant chaque retouche), paramètres |
 | Telephone | ScipIA.apk pour Android et sa clé de signature |
 | Installation | Script de l'installateur Windows |
 | Sources | Code de ScipIA |
@@ -26,6 +26,7 @@ User -> Api -> Core, dans un seul sens. L'interface passe toujours par ScipiaSes
 | Engine | Modèles et llama-server, toujours lancé avec --offline |
 | Planning | Découpage du projet en blocs et contrôle du plan |
 | Agent | Écriture, compilation, correction, reprise |
+| Memory | Mémoire des échanges et dossier de chaque projet |
 | Permissions | Lots soumis à l'utilisateur |
 | Workspace | Accès contrôlé aux fichiers |
 | Compilers | Commandes fixes, jamais choisies par le modèle |
@@ -33,6 +34,14 @@ User -> Api -> Core, dans un seul sens. L'interface passe toujours par ScipiaSes
 | Platform | Code propre à un système |
 
 Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée en plusieurs fichiers : ProjectBuilder.cs construit, ProjectBuilder.Corrections.cs corrige, ProjectBuilder.Changes.cs retouche. L'en-tête de chaque fichier dit ce qu'il contient.
+
+## Mémoire des projets
+
+- En mode Discuter, la liste choisit le projet dont on parle. Un projet nommé dans la phrase est reconnu et sélectionné.
+- Le modèle reçoit le dossier du projet, relu sur le disque à chaque question : demande d'origine, plan, blocs faits, retouches, code (signatures de tous les fichiers, texte complet des plus utiles), 15 000 caractères au plus.
+- Il reçoit aussi la mémoire : les derniers échanges mot pour mot et le résumé des plus anciens. Au-delà de 9 000 caractères, le modèle condense les anciens échanges. Un résumé vide, coupé ou trop long est refusé et rien n'est perdu.
+- Une retouche connaît cette mémoire, et s'y ajoute.
+- Fichiers : Journaux/Memoires/NOM.json (mémoire) et NOM.txt (texte intégral, jamais condensé). Le bouton Mémoire du projet les montre et peut les effacer.
 
 ## Installer ScipIA sur un autre PC
 
@@ -51,7 +60,7 @@ Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée
 - L'installateur met l'ancienne version de côté et la remet en cas d'échec. Résultat dans Journaux/mise-a-jour.log.
 - Une mise à jour ne touche ni Projets, ni Modeles, ni Outils, ni Sources. Le code à jour est sur GitHub.
 - Téléphone : l'application compare sa version à celle du PC (Telephone/ScipIA.apk) et la reçoit par la liaison chiffrée. Android vérifie que la clé de signature est la même.
-- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.4 donne 904), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers en désignant la version comme la dernière (Latest) : ScipIA ne cherche que celle-là.
+- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.5 donne 905), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers en désignant la version comme la dernière (Latest) : ScipIA ne cherche que celle-là.
 
 ## Modèles proposés selon le PC
 

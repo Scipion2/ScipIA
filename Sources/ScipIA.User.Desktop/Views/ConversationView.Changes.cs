@@ -31,6 +31,7 @@ public partial class ConversationView
         // The project leaves the list while it is being changed, then comes back selected
         ChangedName=(ChangeBox.SelectedItem as ComboBoxItem)?.Tag as string??ChangedName;
         ChangeBox.Items.Clear();
+        SetTopicsShown(States);
 
         for(int Index=0;Index<States.Count;Index++)
         {
@@ -294,9 +295,25 @@ public partial class ConversationView
     private async Task SetAgentWorkedAsync(ProjectState State,Func<Task> Work,CancellationToken Cancellation)
     {
 
+        // What is said next is about this project
+        Session!.SetTopicSaved(State.Name);
+        SetTopic(State.Name);
+
         // Runs away from the interface thread, so the window never freezes
-        await Task.Run(Work,Cancellation);
-        ProjectChanged?.Invoke(State);
+        try
+        {
+
+            await Task.Run(Work,Cancellation);
+
+        }
+        finally
+        {
+
+            // Also after a stop, otherwise the list would still say that it is running
+            ProjectChanged?.Invoke(State);
+
+        }
+
         SetNotice(State.Status==BuildStatus.Completed
             ?State.Name+" est terminé : tous les blocs compilent. Relis le code, puis lance-le depuis le panneau du projet."
             :State.Name+" est arrêté. "+State.Report);

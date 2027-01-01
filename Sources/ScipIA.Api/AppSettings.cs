@@ -28,6 +28,9 @@ public class AppSettings
     public int OnlineMinutes { get; set; }=15;
     public bool IsUpdateChecked { get; set; }=true;
 
+    // Project followed by the conversation, empty for none
+    public string TopicName { get; set; }="";
+
     // Model used for the projects: the best balance between speed and quality on this PC
     public string ProjectModelId { get; set; }="rapide";
 

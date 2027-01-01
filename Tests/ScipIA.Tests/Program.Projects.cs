@@ -45,18 +45,18 @@ public static partial class Program
         AppPaths Paths=GetPaths();
         File.WriteAllText(Path.Combine(Paths.Models,"gpt-oss-20b-MXFP4.gguf"),"");
         string Long=new string('a',10000);
-        ScriptedEngine Engine=new ScriptedEngine(Long,Long,"End");
+        ScriptedEngine Engine=new ScriptedEngine(Long,Long,"- Rien de décidé.","End");
         await using ScipiaSession Session=new ScipiaSession(Paths,new ModelCatalog(Paths),Engine);
         await Session.SetModelAsync("leger",CancellationToken.None);
         await Session.GetReplyAsync("First",null,CancellationToken.None);
         await Session.GetReplyAsync("Second",null,CancellationToken.None);
         await Session.GetReplyAsync("Third",null,CancellationToken.None);
-        SetChecked(Engine.Requests[2].Messages.Count==6||Engine.Requests[2].Messages.Count==4,"Historique inattendu");
+        SetChecked(Engine.Requests[3].Messages.Count==6||Engine.Requests[3].Messages.Count==4,"Historique inattendu");
 
         int Total=0;
 
-        for(int Index=0;Index<Engine.Requests[2].Messages.Count;Index++)
-            Total+=Engine.Requests[2].Messages[Index].Content.Length;
+        for(int Index=0;Index<Engine.Requests[3].Messages.Count;Index++)
+            Total+=Engine.Requests[3].Messages[Index].Content.Length;
 
         SetChecked(Total<16384*1.5+1000,"Historique trop long : "+Total);
 

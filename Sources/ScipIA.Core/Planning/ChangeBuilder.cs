@@ -52,12 +52,14 @@ public class ChangeBuilder
     }
     // Keeps the engine and the folders.
 
-    public async Task<ChangePlan> GetPlanAsync(ProjectState State,string Request,CancellationToken Cancellation)
+    public async Task<ChangePlan> GetPlanAsync(ProjectState State,string Request,string Memory,CancellationToken Cancellation)
     {
 
         ChatRequest Chat=new ChatRequest { Schema=SCHEMA,Temperature=0.2 };
         Chat.Messages.Add(new ChatMessage("system",Prompts.GetChangePlanPrompt(State.Language,State.HasWindow,MAX_FILES)));
-        Chat.Messages.Add(new ChatMessage("user",GetProjectText(State)+"\nChange wanted by the user: "+Request));
+        Chat.Messages.Add(new ChatMessage("user",GetProjectText(State)
+            +(Memory==""?"":"\nEarlier exchanges about this project. Follow what the user decided in them, the change may refer to them:\n"+Memory+"\n")
+            +"\nChange wanted by the user: "+Request));
         string Problem="";
 
         for(int Attempt=0;Attempt<MAX_ATTEMPTS;Attempt++)

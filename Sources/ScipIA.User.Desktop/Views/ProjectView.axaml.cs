@@ -21,6 +21,7 @@ public partial class ProjectView : UserControl
     public event Action<ProjectState>? LaunchAsked;
     public event Action<ProjectState>? ChangeAsked;
     public event Action<ProjectState>? UndoAsked;
+    public event Action<ProjectState>? MemoryAsked;
 
     public ProjectView()
     {
@@ -45,6 +46,13 @@ public partial class ProjectView : UserControl
 
             if(State is not null)
                 UndoAsked?.Invoke(State);
+
+        };
+        MemoryButton.Click+=(Sender,Event)=>
+        {
+
+            if(State is not null)
+                MemoryAsked?.Invoke(State);
 
         };
         FileList.SelectionChanged+=(Sender,Event)=>SetFileShown();
@@ -79,8 +87,9 @@ public partial class ProjectView : UserControl
         ProjectBar.IsVisible=State.Plan.Blocks.Count>0;
         ProjectBar.Maximum=Math.Max(1,State.Plan.Blocks.Count);
         ProjectBar.Value=DoneCount;
-        ProjectStatus.Text=MainWindow.GetStatusName(State.Status)+", "+DoneCount+" bloc(s) valide(s) sur "+State.Plan.Blocks.Count;
+        ProjectStatus.Text=Session!.GetStatusName(State)+", "+DoneCount+" bloc(s) valide(s) sur "+State.Plan.Blocks.Count;
 
+        MemoryButton.IsVisible=true;
         LaunchButton.IsVisible=Session!.GetProgramPath(State) is not null;
         ChangeButton.IsVisible=State.Status==BuildStatus.Completed;
         UndoButton.IsVisible=State.Status==BuildStatus.Completed&&State.Changes.Count>0;
@@ -113,6 +122,7 @@ public partial class ProjectView : UserControl
         LaunchButton.IsEnabled=!IsBusy;
         ChangeButton.IsEnabled=!IsBusy;
         UndoButton.IsEnabled=!IsBusy;
+        MemoryButton.IsEnabled=!IsBusy;
 
     }
     // Avoids a launch during a compilation.

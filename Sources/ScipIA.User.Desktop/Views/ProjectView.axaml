@@ -7,6 +7,7 @@
         <Button x:Name="LaunchButton" Classes="accent" Content="Lancer" IsVisible="False" />
         <Button x:Name="ChangeButton" Classes="Plain" Content="Retoucher" IsVisible="False" />
         <Button x:Name="UndoButton" Classes="Plain" Content="Annuler la retouche" IsVisible="False" />
+        <Button x:Name="MemoryButton" Classes="Plain" Content="Mémoire" IsVisible="False" />
       </WrapPanel>
       <TextBlock x:Name="ProjectStatus" Classes="Hint" Text="Choisis un projet dans la liste, ou crées-en un." />
     </StackPanel>

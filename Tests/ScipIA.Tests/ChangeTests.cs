@@ -230,7 +230,7 @@ public static class ChangeTests
 
         // A wrong answer is explained to the model, which corrects it
         ScriptedEngine Engine=new ScriptedEngine("rien","{\"Summary\":\"x\",\"NeedsStyle\":false,\"Files\":[]}","{\"Summary\":\"Texte\",\"NeedsStyle\":false,\"Files\":[{\"Path\":\"Program.cs\",\"Change\":\"y\"}]}");
-        ChangePlan Final=await new ChangeBuilder(Engine,GetPaths()).GetPlanAsync(State,"Change",CancellationToken.None);
+        ChangePlan Final=await new ChangeBuilder(Engine,GetPaths()).GetPlanAsync(State,"Change","",CancellationToken.None);
         SetChecked(Final.Files.Count==1&&Engine.Requests.Count==3,"Correction du plan de retouche ratee");
 
     }

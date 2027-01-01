@@ -14,6 +14,7 @@
         </StackPanel>
         <TextBlock x:Name="ModeText" Classes="Hint" />
         <ComboBox x:Name="ChangeBox" MinHeight="42" CornerRadius="8" HorizontalAlignment="Stretch" PlaceholderText="Choisis un projet terminé" IsVisible="False" AutomationProperties.Name="Projet à retoucher" />
+        <ComboBox x:Name="TopicBox" MinHeight="42" CornerRadius="8" HorizontalAlignment="Stretch" AutomationProperties.Name="Projet dont on parle" />
         <Grid x:Name="ProjectFields" ColumnDefinitions="*,Auto,Auto" IsVisible="False">
           <TextBox x:Name="NameBox" MinHeight="42" CornerRadius="8" PlaceholderText="Nom du projet" MaxLength="60" VerticalContentAlignment="Center" AutomationProperties.Name="Nom du projet" />
           <ComboBox x:Name="LanguageBox" Grid.Column="1" Margin="10,0,0,0" MinHeight="42" MinWidth="90" CornerRadius="8" SelectedIndex="0" AutomationProperties.Name="Langage">

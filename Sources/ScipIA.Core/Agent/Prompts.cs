@@ -16,6 +16,13 @@ public static class Prompts
         +"Dis clairement quand tu ne sais pas, et corrige l'utilisateur s'il se trompe. "
         +"Tu n'as pas accès à internet ni aux fichiers pendant la discussion.";
 
+    public const string PROJECT_CHAT=
+        "\n\nLa discussion porte sur le projet décrit ci-dessous, que ScipIA a construit ou construit encore avec l'utilisateur. "
+        +"Ce dossier est lu à l'instant sur le disque : appuie-toi dessus et ne demande jamais à l'utilisateur de redéfinir ce qui s'y trouve. "
+        +"S'il manque une information, dis précisément laquelle. Compare la demande d'origine au plan et au code pour trouver ce qui manque. "
+        +"Tu ne modifies aucun fichier pendant la discussion : quand une modification est décidée, décris-la clairement, "
+        +"puis dis à l'utilisateur de l'appliquer avec le mode Retoucher, qui connaîtra cet échange.\n\n";
+
     private const string STYLE=
         "Naming and layout rules, all mandatory:\n"
         +"- English identifiers and English comments, only // comments.\n"

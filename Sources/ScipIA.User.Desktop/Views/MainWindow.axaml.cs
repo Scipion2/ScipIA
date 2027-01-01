@@ -84,6 +84,13 @@ public partial class MainWindow : Window
             await Conversation.SetChangeUndoneAsync(State);
 
         };
+        Project.MemoryAsked+=State=>
+        {
+
+            SetPageShown(WorkPanel);
+            Conversation.SetMemoryShown(State.Name);
+
+        };
         Conversation.ProgressReceived+=Project.SetProgress;
         Settings.BusyChanged+=SetBusy;
         UpdateNowButton.Click+=async (Sender,Event)=>await SetUpdateChosenAsync(true);
@@ -356,7 +363,7 @@ public partial class MainWindow : Window
         for(int Index=0;Index<Projects.Count;Index++)
         {
 
-            ListBoxItem Item=new ListBoxItem { Content=Projects[Index].Name+"\n"+GetStatusName(Projects[Index].Status),Tag=Projects[Index].Name };
+            ListBoxItem Item=new ListBoxItem { Content=Projects[Index].Name+"\n"+Session.GetStatusName(Projects[Index]),Tag=Projects[Index].Name };
             ProjectList.Items.Add(Item);
 
             if(Projects[Index].Name==SelectedName)
@@ -368,14 +375,6 @@ public partial class MainWindow : Window
 
     }
     // Lists the saved projects with their status.
-
-    public static string GetStatusName(BuildStatus Status)
-    {
-
-        return Status switch { BuildStatus.Completed=>"terminé",BuildStatus.Refused=>"lot refusé",BuildStatus.Blocked=>"bloqué",_=>"en cours" };
-
-    }
-    // Returns the French name of a status.
 
     private void SetProjectShown(ProjectState State)
     {
@@ -407,6 +406,7 @@ public partial class MainWindow : Window
             return;
 
         Project.SetProject(State);
+        Conversation.SetTopic(State.Name);
         Conversation.SetProjectOpened(State);
 
     }

@@ -170,6 +170,19 @@ public static partial class Program
         SetClicked(GetNamed<Button>(Window,"SettingsButton"));
         SetClicked(GetNamed<Button>(Window,"SettingsButton"));
         await SetApplicationTestedAsync(Window,Session,Paths);
+
+        // The memory of a project can be read, then erased in two clicks
+        Session.SetTopicSaved("Demo");
+        GetNamed<RadioButton>(Window,"TalkMode").IsChecked=true;
+        GetNamed<ListBox>(Window,"ProjectList").SelectedIndex=0;
+        await Task.Delay(100);
+        SetChecked((GetNamed<ComboBox>(Window,"TopicBox").SelectedItem as ComboBoxItem)?.Tag as string=="Demo","Projet ouvert non suivi");
+        SetClicked(GetNamed<Button>(Window,"MemoryButton"));
+        await SetPictureAsync(Window,"14-memoire");
+        SetClicked(GetButton(Window,"Oublier ces échanges")!);
+        SetChecked(Session.GetMemory("Demo").Exchanges.Count==1,"Memoire effacee sans confirmation");
+        SetClicked(GetButton(Window,"Oui, effacer définitivement")!);
+        SetChecked(Session.GetMemory("Demo").IsEmpty(),"Memoire non effacee");
         Window.Width=960;
         Window.Height=620;
         SetClicked(GetNamed<Button>(Window,"SettingsButton"));
