@@ -197,6 +197,10 @@ public class ChatClient : IDisposable
         if(Request.Schema is not null)
             Body["response_format"]=new JsonObject { ["type"]="json_schema",["json_schema"]=new JsonObject { ["name"]="answer",["strict"]=true,["schema"]=JsonNode.Parse(Request.Schema) } };
 
+        // Models without this setting ignore it. Documentation: tools/server/README.md of llama.cpp
+        if(!Request.IsThinking)
+            Body["chat_template_kwargs"]=new JsonObject { ["enable_thinking"]=false };
+
         return Body.ToJsonString();
 
     }
