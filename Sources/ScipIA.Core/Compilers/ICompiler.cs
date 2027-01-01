@@ -22,7 +22,7 @@ public interface ICompiler
     string EntryFile { get; }
 
     // Names of the libraries used to solve the unknown ones, null when the language has no such help
-    NamespaceIndex? Names { get; }
+    LibraryIndex? Names { get; }
 
     // Compiles the whole project folder
     Task<CompileResult> GetResultAsync(ProjectWorkspace Workspace,CancellationToken Cancellation);

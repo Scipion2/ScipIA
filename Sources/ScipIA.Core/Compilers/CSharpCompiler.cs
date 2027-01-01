@@ -24,7 +24,7 @@ public class CSharpCompiler : ICompiler
     private readonly ProjectStyle? Style;
 
     public string CommandText=>"dotnet build ("+(Style is null?"fichier projet fourni":"fichier projet et dossier Socle fournis")+" par ScipIA, sans internet)";
-    public NamespaceIndex? Names=>NamespaceIndex.GetIndex(Style is null?null:WindowFoundation.GetLibraryFolder(Paths));
+    public LibraryIndex? Names=>LibraryIndex.GetIndex(Style is null?null:WindowFoundation.GetLibraryFolder(Paths));
     public string EntryFile=>Style is null?"Program.cs":WindowFoundation.ENTRY_FILE;
 
     public CSharpCompiler(AppPaths Paths,ProjectStyle? Style)

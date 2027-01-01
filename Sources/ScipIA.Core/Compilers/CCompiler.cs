@@ -20,7 +20,7 @@ public class CCompiler : ICompiler
 
     public string CommandText=>"gcc -Wall -Wextra -std=c17";
     public string EntryFile=>"main.c";
-    public NamespaceIndex? Names=>null;
+    public LibraryIndex? Names=>null;
 
     public CCompiler(AppPaths Paths)
     {

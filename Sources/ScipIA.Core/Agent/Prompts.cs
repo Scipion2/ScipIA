@@ -61,10 +61,10 @@ public static class Prompts
         +"- Colors, texts, buttons and cards come from AppStyle, never from a color written in the code.\n"
         +"- Events: Save.Click+=(Sender,Event)=>SetSaved(); A TextBox uses PlaceholderText. A ComboBox or ListBox uses ItemsSource and SelectedItem.\n"
         +"- A parameter that receives a click is an Action or an EventHandler<RoutedEventArgs>. RoutedEventHandler does not exist.\n"
-        +"- Clipboard: in an async function, TopLevel? Top=TopLevel.GetTopLevel(this); if(Top?.Clipboard is not null) await "
-        +"Top.Clipboard.SetTextAsync(Text); with using Avalonia.Input.Platform.\n"
-        +"- Use DispatcherTimer for a timer, and Dispatcher.UIThread.Post to change the window from another thread. Never block the interface.\n"
-        +"- There is no MessageBox: show messages in a TextBlock of the window. An expected error is shown to the user and never closes the window.\n"
+        +"- Copying a text, closing the application, choosing a file, asking a confirmation, showing a message in a window, a repeated action and "
+        +"a change coming from another thread: always call AppActions, never write this code again.\n"
+        +"- Never block the interface: long works are async and awaited.\n"
+        +"- An ordinary message goes in a TextBlock of the window, and only an important one in AppActions.SetMessageShownAsync. An expected error is shown to the user and never closes the window.\n"
         +"- The window stays usable when it is resized: use Grid and ScrollViewer, not Canvas with fixed positions.";
 
     public const string STYLES=
@@ -96,7 +96,7 @@ public static class Prompts
 
             Text.AppendLine(EntryFile+" holds public class MainWindow : Window with a constructor without parameter. It only assembles the views.");
             Text.AppendLine("First plan the blocks of data and rules, without any Avalonia type, then the views, one UserControl per file, then the main window.");
-            Text.AppendLine("The start of the application and the class AppStyle, which holds the colors and ready-made controls, already exist in the folder "
+            Text.AppendLine("The start of the application, the class AppStyle (colors and ready-made controls) and the class AppActions (clipboard, choice of a file, messages, confirmation, timer, closing) already exist in the folder "
                 +WindowFoundation.FOLDER+". Never plan Program.cs, App.cs, a style file or this folder.");
 
         }
