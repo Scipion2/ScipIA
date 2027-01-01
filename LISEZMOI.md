@@ -1,4 +1,4 @@
-# ScipIA 0.9.3
+# ScipIA 0.9.4
 
 Assistant IA local : discussion, changement de modèle, création de projets C# et C par blocs.
 
@@ -51,7 +51,7 @@ Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée
 - L'installateur met l'ancienne version de côté et la remet en cas d'échec. Résultat dans Journaux/mise-a-jour.log.
 - Une mise à jour ne touche ni Projets, ni Modeles, ni Outils, ni Sources. Le code à jour est sur GitHub.
 - Téléphone : l'application compare sa version à celle du PC (Telephone/ScipIA.apk) et la reçoit par la liaison chiffrée. Android vérifie que la clé de signature est la même.
-- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.3 donne 903), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers en désignant la version comme la dernière (Latest) : ScipIA ne cherche que celle-là.
+- Publier : augmenter Version dans Directory.Build.props et ApplicationVersion dans ScipIA.User.Android.csproj (0.9.4 donne 904), construire l'APK et l'installateur, lancer Installation/Preparer-Version.sh, puis publier les quatre fichiers en désignant la version comme la dernière (Latest) : ScipIA ne cherche que celle-là.
 
 ## Modèles proposés selon le PC
 
@@ -75,7 +75,7 @@ Un fichier contient un seul rôle. Quand une classe est longue, elle est coupée
 
 - En C# avec Avalonia, sans XAML. Les bibliothèques sont celles de ScipIA (dossier App) : aucun téléchargement.
 - Le modèle propose trois styles après le plan. ScipIA vérifie les couleurs et leur contraste, l'utilisateur choisit.
-- Le dossier Socle de chaque projet est écrit par ScipIA à chaque compilation : AppStart.cs (démarrage) et AppStyle.cs (couleurs, tailles, contrôles prêts à l'emploi).
+- Le dossier Socle de chaque projet est écrit par ScipIA à chaque compilation : AppStart.cs (démarrage), AppStyle.cs (couleurs, tailles, contrôles prêts à l'emploi) et AppActions.cs (presse-papiers, fichiers, messages, confirmation, minuterie, fermeture).
 - L'application compilée et ses bibliothèques sont dans bin/Debug/net10.0 du projet.
 - Lancer demande un accord à chaque fois. Si une fenêtre s'arrête sur une erreur, ScipIA propose de corriger le fichier en cause.
 - Le programme lancé a les droits de l'utilisateur : il n'est pas isolé.

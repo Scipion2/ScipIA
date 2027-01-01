@@ -1,6 +1,7 @@
 // Tests of the applications with a window and of their changes.
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -22,9 +23,10 @@ public static partial class Program
         string Folder=Path.Combine(Paths.Projects,"ProjetBuzzer");
 
         // The two mistakes that blocked the real project
-        NamespaceIndex Names=NamespaceIndex.GetIndex(WindowFoundation.GetLibraryFolder(Paths));
+        LibraryIndex Names=LibraryIndex.GetIndex(WindowFoundation.GetLibraryFolder(Paths));
         SetChecked(string.Join(",",Names.GetExtensionNamespaces("SetTextAsync"))=="Avalonia.Input.Platform","Presse-papiers introuvable : "+string.Join(",",Names.GetExtensionNamespaces("SetTextAsync")));
         SetChecked(Names.GetTypeNamespaces("RoutedEventHandler").Count==0&&string.Join(",",Names.GetTypeNamespaces("UserControl"))=="Avalonia.Controls","Types d'Avalonia mal lus");
+        SetHintsTested(Names);
         await Task.Delay(300);
         GetNamed<RadioButton>(Window,"BuildMode").IsChecked=true;
         GetNamed<ComboBox>(Window,"KindBox").SelectedIndex=0;
@@ -78,6 +80,36 @@ public static partial class Program
 
     }
     // Creates an application with a window, chooses its style, starts it and corrects it.
+
+    private static void SetHintsTested(LibraryIndex Names)
+    {
+
+        // Error received by the compiler, then what the model must be told
+        string[][] Cases=
+        [
+            ["CS1061","'Application' does not contain a definition for 'Shutdown' and no accessible extension method 'Shutdown' accepting","AppActions.SetApplicationClosed"],
+            ["CS1061","'Application' does not contain a definition for 'GetApplication' and no accessible extension method","No library type has it"],
+            ["CS1061","'TextBox' does not contain a definition for 'Placeholder' and no accessible extension method","PlaceholderText { get; set; }"],
+            ["CS1061","'Button' does not contain a definition for 'StorageProvider' and no accessible extension method","Avalonia.Controls.TopLevel"],
+            ["CS0117","'HorizontalAlignment' does not contain a definition for 'Middle'","Center"],
+            ["CS0246","The type or namespace name 'RoutedEventHandler' could not be found","EventHandler<RoutedEventArgs>"],
+            ["CS0200","Property or indexer 'Panel.Children' cannot be assigned to -- it is read only","Children.Add("],
+            ["CS1729","'RowDefinitions' does not contain a constructor that takes 2 arguments","new RowDefinitions(string"]
+        ];
+
+        for(int Index=0;Index<Cases.Length;Index++)
+        {
+
+            List<string> Hints=HintWriter.GetHints([new CompileError("A.cs",1,Cases[Index][0],Cases[Index][1])],Names);
+            SetChecked(Hints.Count==1&&Hints[0].Contains(Cases[Index][2])&&Hints[0].Length<1500,"Aide absente ou trop longue pour "+Cases[Index][1]+"\n"+string.Join("\n",Hints));
+
+        }
+
+        // The code of the project is not in the libraries: nothing is invented about it
+        SetChecked(HintWriter.GetHints([new CompileError("A.cs",1,"CS1061","'GameSession' does not contain a definition for 'Start' and no accessible")],Names).Count==0,"Aide inventee");
+
+    }
+    // Checks the explanations on real mistakes of the models.
 
     private static async Task SetChangeTestedAsync(MainWindow Window,ScipiaSession Session,string Folder)
     {

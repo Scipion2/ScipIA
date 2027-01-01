@@ -1,4 +1,4 @@
-// Solves the unknown names of a compilation: adds the missing usings, and explains the others to the model.
+// Adds the missing usings of a generated file, without asking the model.
 
 using System;
 using System.Collections.Generic;
@@ -19,16 +19,7 @@ public static class NameHelper
         "Avalonia","Avalonia.Controls","Avalonia.Controls.Primitives","Avalonia.Controls.Shapes","Avalonia.Input","Avalonia.Input.Platform","Avalonia.Interactivity","Avalonia.Layout",
         "Avalonia.Media","Avalonia.Media.Imaging","Avalonia.Platform.Storage","Avalonia.Styling","Avalonia.Threading"];
 
-    // Names of WPF that the models often write by mistake, with what Avalonia uses
-    private static readonly (string Name,string Advice)[] REPLACEMENTS=
-    [
-        ("RoutedEventHandler","Use EventHandler<RoutedEventArgs>, with using Avalonia.Interactivity, or a plain Action."),
-        ("MessageBox","Show the message in a TextBlock of the window."),
-        ("Visibility","Use the property IsVisible, true or false."),
-        ("DependencyProperty","Keep the value in a private field, or use StyledProperty.")
-    ];
-
-    public static List<string> SetUsingsAdded(ProjectWorkspace Workspace,CompileResult Result,NamespaceIndex Names,Batch Approved)
+    public static List<string> SetUsingsAdded(ProjectWorkspace Workspace,CompileResult Result,LibraryIndex Names,Batch Approved)
     {
 
         List<string> Added=new List<string>();
@@ -59,51 +50,7 @@ public static class NameHelper
     }
     // Adds the usings that are certain, and returns what was done. Never adds the same one twice, so it always ends.
 
-    public static List<string> GetHints(List<CompileError> Errors,NamespaceIndex Names)
-    {
-
-        List<string> Hints=new List<string>();
-
-        for(int Index=0;Index<Errors.Count;Index++)
-        {
-
-            string Name=GetUnknownName(Errors[Index]);
-            List<string> Found=GetNamespaces(Errors[Index],Names);
-            string Hint="";
-
-            if(Found.Count>0)
-                Hint="The libraries have a "+Name+" in "+string.Join(" or ",Found)+". Add the using only if this is the one you need.";
-            else if(Name!=""&&Errors[Index].Code!="CS1061")
-                Hint=GetAbsentHint(Name);
-
-            if(Hint!=""&&!Hints.Contains(Hint))
-                Hints.Add(Hint);
-
-        }
-
-        return Hints;
-
-    }
-    // Explains the unknown names to the model, which cannot look them up by itself.
-
-    private static string GetAbsentHint(string Name)
-    {
-
-        for(int Index=0;Index<REPLACEMENTS.Length;Index++)
-        {
-
-            if(REPLACEMENTS[Index].Name==Name)
-                return Name+" does not exist in Avalonia. "+REPLACEMENTS[Index].Advice;
-
-        }
-
-        // A lowercase name is a keyword or a variable, not a type
-        return char.IsAsciiLetterUpper(Name[0])?Name+" does not exist in the available libraries. Do not use it unless this project declares it.":"";
-
-    }
-    // Explains a name that no library contains.
-
-    private static List<string> GetNamespaces(CompileError Error,NamespaceIndex Names)
+    internal static List<string> GetNamespaces(CompileError Error,LibraryIndex Names)
     {
 
         string Name=GetUnknownName(Error);
@@ -111,27 +58,35 @@ public static class NameHelper
         if(Name=="")
             return new List<string>();
 
-        return Error.Code=="CS1061"?Names.GetExtensionNamespaces(Name):Names.GetTypeNamespaces(Name);
+        return IsMemberError(Error)?Names.GetExtensionNamespaces(Name):Names.GetTypeNamespaces(Name);
 
     }
     // Returns the namespaces that could solve an error.
 
-    private static string GetUnknownName(CompileError Error)
+    internal static string GetUnknownName(CompileError Error)
     {
 
-        // Unknown type, unknown name, name absent from a namespace, unknown member
-        if(Error.Code is not ("CS0246" or "CS0103" or "CS0234" or "CS1061"))
+        // Unknown type, unknown name, name absent from a namespace, unknown member, unknown constant or static function
+        if(Error.Code is not ("CS0246" or "CS0103" or "CS0234" or "CS1061" or "CS0117"))
             return "";
 
         MatchCollection Quoted=QUOTED_NAME.Matches(Error.Message);
 
         // For a member, the first name is the type that lacks it. The order is the same in every language of the compiler
-        int Position=Error.Code=="CS1061"?1:0;
+        int Position=IsMemberError(Error)?1:0;
 
         return Quoted.Count>Position?Quoted[Position].Groups["Name"].Value:"";
 
     }
     // Returns the unknown name of an error, or an empty text for the other errors.
+
+    internal static bool IsMemberError(CompileError Error)
+    {
+
+        return Error.Code is "CS1061" or "CS0117";
+
+    }
+    // Tells whether a known type lacks a member, rather than the type itself being unknown.
 
     private static string GetWithUsing(string Content,string Line)
     {

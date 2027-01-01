@@ -26,7 +26,8 @@ public static class WindowFoundation
         +"public static TextBlock GetText(string Content)\n"
         +"public static TextBlock GetMutedText(string Content)\n"
         +"public static Button GetButton(string Content,bool IsPrimary=false)\n"
-        +"public static Border GetCard(Control Content)\n";
+        +"public static Border GetCard(Control Content)\n"
+        +ActionFoundation.CONTRACT;
 
     public static string? GetLibraryFolder(AppPaths Paths)
     {
@@ -95,6 +96,7 @@ public static class WindowFoundation
         string StartPath=Path.Combine(Folder,"AppStart.cs");
         Directory.CreateDirectory(Folder);
         File.WriteAllText(Path.Combine(Folder,"AppStyle.cs"),GetStyleText(ProjectName,Safe));
+        File.WriteAllText(Path.Combine(Folder,ActionFoundation.FILE_NAME),ActionFoundation.GetActionsText(ProjectName));
 
         // The start needs the main window, which comes with the last block
         if(HasEntry)

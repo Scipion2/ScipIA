@@ -19,7 +19,7 @@ public static class NameTests
     public static Task SetNamesTestedAsync()
     {
 
-        NamespaceIndex Names=NamespaceIndex.GetIndex(null);
+        LibraryIndex Names=LibraryIndex.GetIndex(null);
         ProjectWorkspace Workspace=new ProjectWorkspace(Program.GetPaths(),"Demo");
         Batch Approved=new Batch();
 
@@ -40,8 +40,8 @@ public static class NameTests
         Program.SetChecked(!Text.Contains("Timers")&&!Text.Contains("Reflection")&&!Workspace.IsWritten("B.cs"),"Choix fait a la place du modele, ou fichier hors du lot");
         Program.SetChecked(NameHelper.SetUsingsAdded(Workspace,Result,Names,Approved).Count==0,"Using ajoute deux fois");
 
-        string Hints=string.Join("\n",NameHelper.GetHints(Result.Errors,Names));
-        Program.SetChecked(Hints.Contains("System.Threading or System.Timers")&&Hints.Contains("EventHandler<RoutedEventArgs>"),"Aide incomplete : "+Hints);
+        string Hints=string.Join("\n",HintWriter.GetHints(Result.Errors,Names));
+        Program.SetChecked(Hints.Contains("System.Threading or System.Timers")&&Hints.Contains("RoutedEventHandler does not exist")&&!Hints.Contains("AppActions"),"Aide incomplete : "+Hints);
 
         return Task.CompletedTask;
 

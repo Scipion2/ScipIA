@@ -158,7 +158,7 @@ public partial class ProjectBuilder
 
             }
 
-            List<string> Hints=Compiler.Names is null?new List<string>():NameHelper.GetHints(Result.Errors,Compiler.Names);
+            List<string> Hints=Compiler.Names is null?new List<string>():HintWriter.GetHints(Result.Errors,Compiler.Names);
 
             // Two failures already seen mean the current idea does not work
             bool IsStuck=Current.RepeatCount>=2;
